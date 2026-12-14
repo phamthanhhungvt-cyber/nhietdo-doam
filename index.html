@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BM.QTQL.35.02 — Phiếu Theo Dõi Nhiệt Độ & Độ Ẩm (Bệnh Viện Phương Nam)</title>
+  <title>BM.QTQL.35.02 — Hệ Thống Theo Dõi Nhiệt Độ & Độ Ẩm CSSD | BV Phương Nam</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,9 +14,9 @@
         extend: {
           colors: {
             slate: {
-              950: '#090d16',
+              950: '#070b14',
               900: '#0f172a',
-              850: '#162033',
+              850: '#151f32',
               800: '#1e293b',
             }
           },
@@ -37,8 +37,8 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- QRCode.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Deterministic QR Generator (Zero blank box) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
   <!-- html2canvas & jsPDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -46,13 +46,13 @@
 
   <style>
     body {
-      background-color: #0f172a;
+      background-color: #0b1120;
       color: #f1f5f9;
       font-family: 'Inter', system-ui, sans-serif;
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
@@ -65,8 +65,8 @@
       background: #ffffff;
       color: #000000;
       font-family: "Times New Roman", Times, serif;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
-      padding: 6mm 7.5mm 5.5mm 7.5mm;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85);
+      padding: 6mm 7.5mm 5mm 7.5mm;
       box-sizing: border-box;
       position: relative;
       transform-origin: top center;
@@ -83,8 +83,8 @@
       line-height: 1.2;
     }
     .form-meta-table td {
-      border: 1px solid #000000;
-      padding: 2px 5px;
+      border: 1px solid #1e293b;
+      padding: 2px 6px;
       vertical-align: middle;
     }
 
@@ -97,7 +97,7 @@
     }
     .grid-matrix-table th,
     .grid-matrix-table td {
-      border: 1px solid #334155;
+      border: 1px solid #475569;
       padding: 0;
       text-align: center;
       vertical-align: middle;
@@ -108,28 +108,32 @@
     }
     .grid-axis-left {
       text-align: right !important;
-      padding-right: 3px !important;
+      padding-right: 4px !important;
       font-weight: 600;
-      font-size: 7.8px;
+      font-size: 7.7px;
       background-color: #f8fafc;
       white-space: nowrap;
+      color: #0f172a;
     }
     .grid-axis-right {
       text-align: left !important;
-      padding-left: 3px !important;
+      padding-left: 4px !important;
       font-weight: 600;
-      font-size: 7.8px;
+      font-size: 7.7px;
       background-color: #f8fafc;
       white-space: nowrap;
+      color: #0f172a;
     }
+
+    /* Limit Threshold Lines */
     .limit-row-rh {
-      border-top: 1.4px dashed #dc2626 !important;
+      border-top: 1.5px dashed #dc2626 !important;
     }
     .limit-row-tmax {
-      border-top: 1.4px dashed #1d4ed8 !important;
+      border-top: 1.5px dashed #1d4ed8 !important;
     }
     .limit-row-tmin {
-      border-bottom: 1.4px dashed #1d4ed8 !important;
+      border-bottom: 1.5px dashed #1d4ed8 !important;
     }
 
     .sub-row-cell {
@@ -147,10 +151,40 @@
 
     .clickable-shift {
       cursor: pointer;
-      transition: background-color 0.12s ease;
+      transition: background-color 0.1s ease;
     }
     .clickable-shift:hover {
-      background-color: #e0f2fe !important;
+      background-color: #bae6fd !important;
+    }
+
+    /* Crisp Circular Plot Points (Never distort into ovals) */
+    .plot-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      box-sizing: border-box;
+      z-index: 10;
+    }
+    .plot-dot-temp {
+      background-color: #1d4ed8;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1px #1d4ed8;
+    }
+    .plot-dot-hum {
+      background-color: #dc2626;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1px #dc2626;
+    }
+    .plot-dot-alert {
+      width: 9px;
+      height: 9px;
+      background-color: #facc15 !important;
+      border: 2px solid #b91c1c !important;
+      box-shadow: 0 0 0 1.5px #fef08a;
+      z-index: 20;
     }
 
     @keyframes alertPulse {
@@ -198,56 +232,54 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#0f172a] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="min-h-screen flex flex-col bg-[#0b1120] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="no-print sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur border-b border-slate-800 px-4 lg:px-6 py-3">
-    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-3">
+  <!-- TOP CLINICAL HEADER BAR -->
+  <header class="no-print sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800/90 px-4 lg:px-6 py-2.5">
+    <div class="max-w-[1660px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Left Identity -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
           <i data-lucide="thermometer-sun" class="w-5 h-5 text-white"></i>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">PHIẾU THEO DÕI NHIỆT ĐỘ & ĐỘ ẨM</h1>
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">BM.QTQL.35.02 • PRO</span>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">GIÁM SÁT NHIỆT ĐỘ &amp; ĐỘ ẨM CSSD</h1>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">BM.QTQL.35.02</span>
           </div>
-          <p class="text-xs text-slate-400">Bệnh viện Phương Nam — Khoa Kiểm Soát Nhiễm Khuẩn (CSSD)</p>
+          <p class="text-[11px] text-slate-400">Bệnh viện Phương Nam • Khoa Kiểm Soát Nhiễm Khuẩn (KSNK)</p>
         </div>
       </div>
 
+      <!-- Right Global Actions -->
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Month Selector -->
         <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5">
-          <i data-lucide="calendar" class="w-4 h-4 text-cyan-400"></i>
-          <input type="month" id="monthPicker" class="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer" />
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <input type="month" id="monthPicker" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer" />
         </div>
 
-        <button onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition" title="Cấu hình ngưỡng, mã nhiệt ẩm kế & hiệu chính">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span class="hidden sm:inline">Cấu hình & Hiệu chính</span>
+        <!-- Config & Calibration -->
+        <button onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition" title="Cấu hình ngưỡng chuẩn, hiệu chính & danh sách nhân sự">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden md:inline">Cấu hình</span>
         </button>
 
-        <button onclick="loadDemoData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition" title="Nạp dữ liệu mẫu kiểm thử đồ thị & CAPA">
+        <!-- Demo Data -->
+        <button onclick="loadDemoData()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition" title="Nạp dữ liệu mẫu kiểm thử đồ thị">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-400"></i>
-          <span class="hidden md:inline">Dữ liệu mẫu</span>
+          <span class="hidden lg:inline">Dữ liệu mẫu</span>
         </button>
 
-        <button onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-300 transition" title="Sao lưu JSON">
-          <i data-lucide="download" class="w-3.5 h-3.5 text-slate-400"></i>
-        </button>
-
-        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-300 transition cursor-pointer" title="Khôi phục dữ liệu từ file JSON">
-          <i data-lucide="upload" class="w-3.5 h-3.5 text-slate-400"></i>
-          <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
-        </label>
-
+        <!-- Print -->
         <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white transition">
           <i data-lucide="printer" class="w-3.5 h-3.5 text-slate-300"></i>
           <span class="hidden sm:inline">In A4</span>
         </button>
 
+        <!-- Export PDF -->
         <button id="btnExportPdf" onclick="exportToPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-xs font-bold text-white shadow-lg shadow-cyan-500/25 transition">
-          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
           <span>Xuất PDF A4</span>
         </button>
       </div>
@@ -255,281 +287,315 @@
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 lg:px-6 py-5 grid grid-cols-1 xl:grid-cols-12 gap-6">
+  <main class="flex-1 max-w-[1660px] w-full mx-auto px-4 lg:px-6 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
-    <!-- LEFT COLUMN: CONTROLS, ENTRY, CAPA & SIGNATURES (5 cols) -->
-    <section class="no-print xl:col-span-5 flex flex-col gap-4">
+    <!-- LEFT COLUMN: COMPACT CLINICAL CONTROL DOCK (5 cols) -->
+    <section class="no-print xl:col-span-5 flex flex-col gap-3.5">
 
-      <!-- ZONE / AREA PRESET TABS -->
-      <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-        <button type="button" onclick="selectZone('sterile_storage')" id="tab-sterile_storage" class="zone-tab flex flex-col items-center justify-center py-2 px-1.5 rounded-xl text-xs font-semibold transition">
-          <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Kho vô trùng</span>
-          <span class="text-[10px] opacity-80 mt-0.5" id="badge-sterile_storage">18–22°C | 30–60%</span>
-        </button>
-        <button type="button" onclick="selectZone('packaging')" id="tab-packaging" class="zone-tab flex flex-col items-center justify-center py-2 px-1.5 rounded-xl text-xs font-semibold transition">
-          <span class="flex items-center gap-1"><i data-lucide="package-check" class="w-3.5 h-3.5"></i> Khu đóng gói</span>
-          <span class="text-[10px] opacity-80 mt-0.5" id="badge-packaging">18–23°C | 30–60%</span>
-        </button>
-        <button type="button" onclick="selectZone('decontamination')" id="tab-decontamination" class="zone-tab flex flex-col items-center justify-center py-2 px-1.5 rounded-xl text-xs font-semibold transition">
-          <span class="flex items-center gap-1"><i data-lucide="droplets" class="w-3.5 h-3.5"></i> Khử nhiễm</span>
-          <span class="text-[10px] opacity-80 mt-0.5" id="badge-decontamination">16–20°C | 30–60%</span>
-        </button>
-        <button type="button" onclick="selectZone('pharmacy_supply')" id="tab-pharmacy_supply" class="zone-tab flex flex-col items-center justify-center py-2 px-1.5 rounded-xl text-xs font-semibold transition">
-          <span class="flex items-center gap-1"><i data-lucide="warehouse" class="w-3.5 h-3.5"></i> Kho VTYT</span>
-          <span class="text-[10px] opacity-80 mt-0.5" id="badge-pharmacy_supply">18–25°C | ≤70%</span>
-        </button>
+      <!-- 1. ZONE SELECTOR CARDS WITH TODAY'S COMPLETION BADGE -->
+      <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-2 shadow-lg">
+        <div class="flex items-center justify-between px-2 pb-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Khu vực giám sát</span>
+          <span id="todayRoundsSummary" class="text-[11px] font-medium text-cyan-400">Hôm nay: 0/4 khu vực</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <button type="button" onclick="selectZone('sterile_storage')" id="tab-sterile_storage" class="zone-tab relative flex flex-col items-start p-2 rounded-xl text-left transition"></button>
+          <button type="button" onclick="selectZone('packaging')" id="tab-packaging" class="zone-tab relative flex flex-col items-start p-2 rounded-xl text-left transition"></button>
+          <button type="button" onclick="selectZone('decontamination')" id="tab-decontamination" class="zone-tab relative flex flex-col items-start p-2 rounded-xl text-left transition"></button>
+          <button type="button" onclick="selectZone('pharmacy_supply')" id="tab-pharmacy_supply" class="zone-tab relative flex flex-col items-start p-2 rounded-xl text-left transition"></button>
+        </div>
       </div>
 
-      <!-- KPI STRIP -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-3">
-          <div class="text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Tỷ lệ đạt chuẩn</span>
-            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+      <!-- 2. COMPACT KPI SUMMARY BAR -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-[#0f172a] border border-slate-800 rounded-xl px-3 py-2.5">
+          <div class="text-[10px] font-medium text-slate-400 flex items-center justify-between">
+            <span>Đạt chuẩn tháng</span>
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
           </div>
-          <div id="kpiCompliance" class="text-xl font-extrabold text-emerald-400 mt-1">100%</div>
-          <div id="kpiCount" class="text-[10px] text-slate-400 mt-0.5">0 lượt ghi nhận</div>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="kpiCompliance" class="text-lg font-extrabold text-emerald-400">100%</span>
+            <span id="kpiCount" class="text-[10px] text-slate-400">(0 lượt)</span>
+          </div>
         </div>
-        <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-3">
-          <div class="text-[11px] text-slate-400 flex items-center justify-between">
-            <span>TB Sau Hiệu Chính</span>
+
+        <div class="bg-[#0f172a] border border-slate-800 rounded-xl px-3 py-2.5">
+          <div class="text-[10px] font-medium text-slate-400 flex items-center justify-between">
+            <span>TB Sau hiệu chính</span>
             <i data-lucide="activity" class="w-3.5 h-3.5 text-cyan-400"></i>
           </div>
-          <div id="kpiAvg" class="text-lg font-extrabold text-white mt-1">--°C / --%</div>
-          <div id="kpiOffsetInfo" class="text-[10px] text-cyan-300/80 mt-0.5 truncate">HC: -0.2°C | -1.3%</div>
+          <div id="kpiAvg" class="text-sm sm:text-base font-extrabold text-white mt-1">--°C / --%</div>
         </div>
-        <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-3">
-          <div class="text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Bất thường / CAPA</span>
+
+        <div class="bg-[#0f172a] border border-slate-800 rounded-xl px-3 py-2.5">
+          <div class="text-[10px] font-medium text-slate-400 flex items-center justify-between">
+            <span>Bất thường CAPA</span>
             <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-400"></i>
           </div>
-          <div id="kpiAlerts" class="text-xl font-extrabold text-slate-200 mt-1">0</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">Báo NVAT/QLKT</div>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="kpiAlerts" class="text-lg font-extrabold text-slate-200">0</span>
+            <span class="text-[10px] text-slate-400">sự cố</span>
+          </div>
         </div>
       </div>
 
-      <!-- QUICK ENTRY FORM -->
-      <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <i data-lucide="clipboard-plus" class="w-4 h-4 text-cyan-400"></i>
-            <span>Ghi Nhận Nhanh (Sáng 8h–9h / Chiều 14h–15h)</span>
-          </h2>
-          <span id="activeZoneStandardTag" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-900 text-cyan-300 border border-slate-700">
-            18–22°C | 30–60%
-          </span>
+      <!-- 3. SEGMENTED WORKSPACE PANEL (NO LONG SCROLLING!) -->
+      <div class="bg-[#0f172a] border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <!-- Segmented Tab Header -->
+        <div class="grid grid-cols-3 bg-slate-950/70 p-1.5 border-b border-slate-800 gap-1">
+          <button type="button" onclick="switchWorkTab('entry')" id="workTab-entry" class="py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="clipboard-edit" class="w-3.5 h-3.5"></i>
+            <span>1. Ghi nhận</span>
+          </button>
+          <button type="button" onclick="switchWorkTab('history')" id="workTab-history" class="py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+            <span>2. Nhật ký</span>
+            <span id="historyBadgeCount" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-800 text-slate-300">0</span>
+          </button>
+          <button type="button" onclick="switchWorkTab('sign')" id="workTab-sign" class="py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+            <span>3. Ký duyệt</span>
+          </button>
         </div>
 
-        <form id="entryForm" onsubmit="handleSaveEntry(event)" class="space-y-3">
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <!-- TAB 1: QUICK ENTRY & CAPA -->
+        <div id="workPane-entry" class="p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
             <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Ngày đo</label>
-              <input type="date" id="entryDate" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-medium text-white focus:border-cyan-500 focus:outline-none" />
+              <h2 class="text-sm font-bold text-white" id="entryPaneZoneTitle">Kho lưu trữ vô trùng</h2>
+              <p class="text-[11px] text-slate-400" id="entryPaneDeviceMeta">Mã thiết bị: CSSD-TH-01 • Hiệu chính: -0.2°C | -1.3%</p>
             </div>
-
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Buổi đo</label>
-              <div class="grid grid-cols-2 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700">
-                <button type="button" onclick="setShift('S')" id="btnShiftS" class="py-1 rounded text-xs font-semibold transition">Sáng (S)</button>
-                <button type="button" onclick="setShift('C')" id="btnShiftC" class="py-1 rounded text-xs font-semibold transition">Chiều (C)</button>
-              </div>
-              <input type="hidden" id="entryShift" value="S" />
-            </div>
-
-            <div class="col-span-2 sm:col-span-1">
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Giờ ghi nhận</label>
-              <input type="time" id="entryTime" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-medium text-white focus:border-cyan-500 focus:outline-none" />
-            </div>
+            <span id="activeZoneStandardTag" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+              18–22°C | 30–60%
+            </span>
           </div>
 
-          <!-- Raw Inputs + Live Calibration Calculation -->
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="flex items-center justify-between text-[11px] font-medium text-slate-400 mb-1">
-                <span>Nhiệt độ đọc được (°C)</span>
-                <span id="tempLimitHint" class="text-[10px] text-blue-400">18 – 22°C</span>
-              </label>
-              <div class="relative">
-                <input type="number" step="0.1" id="entryTemp" placeholder="VD: 20.5" required oninput="evaluateLiveThresholds()"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-base font-bold text-white focus:border-blue-500 focus:outline-none transition" />
-                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-blue-400">°C</span>
+          <form id="entryForm" onsubmit="handleSaveEntry(event, false)" class="space-y-3.5">
+            <!-- Date / Shift / Time -->
+            <div class="grid grid-cols-12 gap-2">
+              <div class="col-span-5">
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Ngày đo</label>
+                <input type="date" id="entryDate" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none" />
               </div>
-              <div id="calibratedTempPreview" class="text-[10px] text-slate-400 mt-1">
-                Sau hiệu chính (<span id="lblTempOffset">-0.2</span>): <b class="text-blue-300">--°C</b>
+
+              <div class="col-span-4">
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Buổi đo</label>
+                <div class="grid grid-cols-2 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700">
+                  <button type="button" onclick="setShift('S')" id="btnShiftS" class="py-1 rounded text-xs font-bold transition">Sáng</button>
+                  <button type="button" onclick="setShift('C')" id="btnShiftC" class="py-1 rounded text-xs font-bold transition">Chiều</button>
+                </div>
+                <input type="hidden" id="entryShift" value="S" />
+              </div>
+
+              <div class="col-span-3">
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Giờ đo</label>
+                <input type="time" id="entryTime" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none" />
               </div>
             </div>
 
-            <div>
-              <label class="flex items-center justify-between text-[11px] font-medium text-slate-400 mb-1">
-                <span>Độ ẩm đọc được (%)</span>
-                <span id="humLimitHint" class="text-[10px] text-rose-400">30 – 60%</span>
-              </label>
-              <div class="relative">
-                <input type="number" step="0.1" id="entryHum" placeholder="VD: 55.0" required oninput="evaluateLiveThresholds()"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-base font-bold text-white focus:border-rose-500 focus:outline-none transition" />
-                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-rose-400">%</span>
+            <!-- Temperature & Humidity Inputs -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-semibold text-blue-300">Nhiệt độ đọc (°C)</span>
+                  <span id="tempLimitHint" class="text-[10px] text-slate-400">18 – 22°C</span>
+                </div>
+                <div class="relative">
+                  <input type="number" step="0.1" id="entryTemp" placeholder="20.5" required oninput="evaluateLiveThresholds()"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-lg font-extrabold text-white focus:border-blue-500 focus:outline-none transition" />
+                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-400">°C</span>
+                </div>
+                <div id="calibratedTempPreview" class="text-[10px] text-slate-400 mt-1.5 flex items-center justify-between">
+                  <span>Sau hiệu chính:</span>
+                  <b class="text-blue-300">--°C</b>
+                </div>
               </div>
-              <div id="calibratedHumPreview" class="text-[10px] text-slate-400 mt-1">
-                Sau hiệu chính (<span id="lblHumOffset">-1.3</span>): <b class="text-rose-300">--%</b>
-              </div>
-            </div>
-          </div>
 
-          <!-- Staff & Checker Inputs -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">NV thực hiện</label>
-              <input type="text" id="entryStaff" placeholder="VD: Hùng" required
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-medium text-white focus:border-cyan-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">NV kiểm tra</label>
-              <input type="text" id="entryChecker" placeholder="VD: Mai"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-medium text-white focus:border-cyan-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <!-- RED ALERT & CAPA PANEL (AUTO-TRIGGERS WHEN OUT OF RANGE) -->
-          <div id="capaAlertBox" class="hidden rounded-xl bg-red-950/85 border-2 border-red-500 p-3.5 alert-pulse space-y-2.5">
-            <div class="flex items-start gap-2.5">
-              <div class="p-1.5 rounded-lg bg-red-500/20 text-red-400 shrink-0 mt-0.5">
-                <i data-lucide="siren" class="w-5 h-5"></i>
-              </div>
-              <div class="flex-1">
-                <h3 class="text-xs font-extrabold uppercase tracking-wide text-red-300">
-                  CẢNH BÁO VƯỢT NGƯỠNG — BÁO NVAT/QLKT & KHẮC PHỤC (CAPA)
-                </h3>
-                <p id="capaAlertDetail" class="text-xs text-red-200 mt-0.5 font-medium"></p>
+              <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-semibold text-rose-300">Độ ẩm đọc (%)</span>
+                  <span id="humLimitHint" class="text-[10px] text-slate-400">30 – 60%</span>
+                </div>
+                <div class="relative">
+                  <input type="number" step="0.1" id="entryHum" placeholder="55.0" required oninput="evaluateLiveThresholds()"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-lg font-extrabold text-white focus:border-rose-500 focus:outline-none transition" />
+                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-rose-400">%</span>
+                </div>
+                <div id="calibratedHumPreview" class="text-[10px] text-slate-400 mt-1.5 flex items-center justify-between">
+                  <span>Sau hiệu chính:</span>
+                  <b class="text-rose-300">--%</b>
+                </div>
               </div>
             </div>
 
-            <div class="pt-1.5 border-t border-red-500/30 space-y-2">
-              <label class="block text-[11px] font-bold text-red-200">
-                Biện pháp xử lý / khắc phục tức thời (CAPA) <span class="text-red-400">*</span>
-              </label>
+            <!-- Staff & Checker with 1-Tap Quick Chips -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">NV thực hiện</label>
+                <input type="text" id="entryStaff" placeholder="Chọn hoặc nhập tên..." required
+                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none" />
+                <div id="staffQuickChips" class="flex flex-wrap gap-1 mt-1.5"></div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">NV kiểm tra</label>
+                <input type="text" id="entryChecker" placeholder="Chọn hoặc nhập tên..."
+                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none" />
+                <div id="checkerQuickChips" class="flex flex-wrap gap-1 mt-1.5"></div>
+              </div>
+            </div>
+
+            <!-- RED ALERT & CAPA PANEL (Auto-expands when out of range) -->
+            <div id="capaAlertBox" class="hidden rounded-xl bg-red-950/90 border-2 border-red-500 p-3 alert-pulse space-y-2">
+              <div class="flex items-start gap-2">
+                <i data-lucide="siren" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i>
+                <div class="flex-1">
+                  <div class="text-[11px] font-extrabold uppercase text-red-300">Cảnh báo vượt ngưỡng — Báo NVAT/QLKT &amp; CAPA</div>
+                  <p id="capaAlertDetail" class="text-[11px] text-red-200 mt-0.5"></p>
+                </div>
+              </div>
+
               <div class="flex flex-wrap gap-1">
-                <button type="button" onclick="appendCapaTemplate('Đã báo NVAT/QLKT; điều chỉnh HVAC/máy lạnh và đóng kín cửa phòng')" class="text-[10px] px-2 py-0.5 rounded bg-red-900/80 hover:bg-red-800 text-red-100 border border-red-500/40 transition">
-                  + Báo NVAT/QLKT & Chỉnh HVAC
+                <button type="button" onclick="appendCapaTemplate('Đã báo NVAT/QLKT; chỉnh điều hòa & đóng kín cửa phòng')" class="text-[10px] px-2 py-0.5 rounded bg-red-900 hover:bg-red-800 text-red-100 border border-red-500/40">
+                  + Báo NVAT/QLKT &amp; Chỉnh HVAC
                 </button>
-                <button type="button" onclick="appendCapaTemplate('Bật tăng cường máy hút ẩm, kiểm tra nhiệt ẩm kế chuẩn')" class="text-[10px] px-2 py-0.5 rounded bg-red-900/80 hover:bg-red-800 text-red-100 border border-red-500/40 transition">
+                <button type="button" onclick="appendCapaTemplate('Bật máy hút ẩm tăng cường, kiểm tra nhiệt ẩm kế')" class="text-[10px] px-2 py-0.5 rounded bg-red-900 hover:bg-red-800 text-red-100 border border-red-500/40">
                   + Bật hút ẩm
                 </button>
-                <button type="button" onclick="appendCapaTemplate('Đo lại sau 30 phút: thông số đã trở về giới hạn an toàn')" class="text-[10px] px-2 py-0.5 rounded bg-red-900/80 hover:bg-red-800 text-red-100 border border-red-500/40 transition">
+                <button type="button" onclick="appendCapaTemplate('Đo lại sau 30p: thông số đã về ngưỡng an toàn')" class="text-[10px] px-2 py-0.5 rounded bg-red-900 hover:bg-red-800 text-red-100 border border-red-500/40">
                   + Đo lại sau 30p (Đạt)
                 </button>
               </div>
-              <textarea id="entryCapa" rows="2" placeholder="Ghi rõ nội dung báo NVAT/QLKT và biện pháp khắc phục..."
-                class="w-full bg-slate-950/90 border border-red-500/70 rounded-lg px-3 py-1.5 text-xs text-white placeholder-red-300/40 focus:border-red-400 focus:outline-none"></textarea>
+              <textarea id="entryCapa" rows="2" placeholder="Nhập hành động khắc phục tức thời (CAPA)..."
+                class="w-full bg-slate-950 border border-red-500/70 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-red-300/40 focus:border-red-400 focus:outline-none"></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button type="submit" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>Lưu lên phiếu</span>
+              </button>
+              <button type="button" onclick="saveAndNextZone()" class="py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-lg shadow-cyan-600/20 flex items-center justify-center gap-1.5 transition" title="Lưu khu vực này và tự động chuyển sang khu vực kế tiếp">
+                <span>Lưu &amp; Khu tiếp theo</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 2: LOG HISTORY & CAPA FILTER -->
+        <div id="workPane-history" class="hidden p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
+              <button type="button" onclick="setHistoryFilter('all')" id="histFilter-all" class="px-2.5 py-1 rounded text-[11px] font-bold bg-cyan-600 text-white">Tất cả</button>
+              <button type="button" onclick="setHistoryFilter('alert')" id="histFilter-alert" class="px-2.5 py-1 rounded text-[11px] font-semibold text-slate-400 hover:text-white">Vượt ngưỡng CAPA</button>
+            </div>
+            <button onclick="clearCurrentMonthData()" class="text-[11px] text-rose-400 hover:text-rose-300 flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa tháng này
+            </button>
+          </div>
+
+          <div id="historyList" class="max-h-[380px] overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+
+        <!-- TAB 3: TOUCH SIGNATURES & BACKUP -->
+        <div id="workPane-sign" class="hidden p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">Chữ ký điện tử (Tự lưu trên trình duyệt)</span>
+            <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700">
+              <button type="button" onclick="switchSigRole('manager')" id="sigRoleManager" class="px-2.5 py-1 rounded text-[11px] font-semibold transition">Người phụ trách</button>
+              <button type="button" onclick="switchSigRole('qa')" id="sigRoleQa" class="px-2.5 py-1 rounded text-[11px] font-semibold transition">NVAT/QLKT</button>
             </div>
           </div>
 
-          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
-            <i data-lucide="save" class="w-4 h-4"></i>
-            <span>Lưu & Vẽ Lên Phiếu BM.QTQL.35.02</span>
-          </button>
-        </form>
-      </div>
-
-      <!-- ELECTRONIC TOUCH SIGNATURE PAD (NGƯỜI PHỤ TRÁCH / NVAT-QLKT) -->
-      <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <i data-lucide="pen-tool" class="w-4 h-4 text-cyan-400"></i>
-            <span>Chữ Ký Điện Tử Cảm Ứng (Tự Lưu)</span>
-          </h2>
-          <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700">
-            <button type="button" onclick="switchSigRole('manager')" id="sigRoleManager" class="px-2.5 py-1 rounded text-[11px] font-semibold transition">Người phụ trách</button>
-            <button type="button" onclick="switchSigRole('qa')" id="sigRoleQa" class="px-2.5 py-1 rounded text-[11px] font-semibold transition">NVAT/QLKT</button>
+          <div class="relative rounded-xl overflow-hidden border border-slate-600 bg-white">
+            <canvas id="signatureCanvas" class="w-full h-28 touch-none cursor-crosshair block"></canvas>
+            <span class="absolute bottom-1.5 left-2.5 text-[10px] text-slate-400 pointer-events-none select-none" id="sigHintText">
+              Ký bằng ngón tay hoặc chuột
+            </span>
+            <button type="button" onclick="clearCurrentSignature()" class="absolute top-2 right-2 px-2 py-1 rounded bg-slate-800/90 hover:bg-red-600 text-[10px] font-semibold text-white transition flex items-center gap-1">
+              <i data-lucide="eraser" class="w-3 h-3"></i> Xóa
+            </button>
           </div>
-        </div>
 
-        <div class="relative rounded-xl overflow-hidden border border-slate-600 bg-white">
-          <canvas id="signatureCanvas" class="w-full h-24 touch-none cursor-crosshair block"></canvas>
-          <span class="absolute bottom-1 left-2.5 text-[10px] text-slate-400 pointer-events-none select-none" id="sigHintText">
-            Ký bằng ngón tay hoặc chuột (Tự động lưu)
-          </span>
-          <button type="button" onclick="clearCurrentSignature()" class="absolute top-1.5 right-2 px-2 py-0.5 rounded bg-slate-800/90 hover:bg-red-600 text-[10px] font-semibold text-white transition flex items-center gap-1">
-            <i data-lucide="eraser" class="w-3 h-3"></i> Xóa
-          </button>
-        </div>
-
-        <div class="mt-2.5 grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-0.5">Họ tên Người phụ trách</label>
-            <input type="text" id="signerManagerName" placeholder="VD: CN. Phạm Thanh Hùng" oninput="saveSignerNames()"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Họ tên Người phụ trách</label>
+              <input type="text" id="signerManagerName" placeholder="VD: CN. Phạm Thanh Hùng" oninput="saveSignerNames()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Họ tên NVAT / QLKT</label>
+              <input type="text" id="signerQaName" placeholder="VD: ĐD. Trưởng KSNK" oninput="saveSignerNames()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none" />
+            </div>
           </div>
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-0.5">Họ tên NVAT / QLKT</label>
-            <input type="text" id="signerQaName" placeholder="VD: ĐD. Trưởng KSNK" oninput="saveSignerNames()"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none" />
+
+          <!-- Backup / Restore JSON -->
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400">Sao lưu dữ liệu định kỳ:</span>
+            <div class="flex items-center gap-2">
+              <button onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i> Xuất JSON
+              </button>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i> Nạp JSON
+                <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- MONTHLY LOG & CAPA LIST -->
-      <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <i data-lucide="history" class="w-4 h-4 text-cyan-400"></i>
-            <span>Lịch Sử Ghi Nhận & Nhật Ký CAPA</span>
-          </h2>
-          <button onclick="clearCurrentMonthData()" class="text-[11px] text-rose-400 hover:text-rose-300 flex items-center gap-1 transition">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa tháng này
-          </button>
-        </div>
-        <div id="historyList" class="max-h-56 overflow-y-auto space-y-2 pr-1"></div>
-      </div>
-
-      <footer class="text-center text-xs text-slate-500 py-1">
+      <footer class="text-center text-[11px] text-slate-500">
         Powered by <span class="font-semibold text-cyan-400">hungpt</span> • Bệnh viện Phương Nam — Khoa Kiểm Soát Nhiễm Khuẩn
       </footer>
     </section>
 
     <!-- RIGHT COLUMN: EXACT A4 REPLICA OF BM.QTQL.35.02 (7 cols) -->
     <section class="xl:col-span-7 flex flex-col items-center">
-      <!-- Preview Zoom Bar -->
-      <div class="no-print w-full max-w-[210mm] flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-800/80 border border-slate-700 rounded-xl px-3.5 py-2">
+      <!-- Preview Toolbar -->
+      <div class="no-print w-full max-w-[210mm] flex flex-wrap items-center justify-between gap-2 mb-2.5 bg-[#0f172a] border border-slate-800 rounded-xl px-3.5 py-2">
         <div class="flex items-center gap-2 text-xs text-slate-300">
           <i data-lucide="file-check-2" class="w-4 h-4 text-cyan-400"></i>
-          <span class="font-semibold">Bản xem trước A4 — Mẫu BM.QTQL.35.02</span>
-          <span class="hidden sm:inline text-[11px] text-slate-400">• Bấm vào ô S/C trên phiếu để nhập nhanh</span>
+          <span class="font-semibold">Bản in chuẩn A4 (210mm × 297mm)</span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">• Bấm vào ô S/C trên phiếu để chọn nhanh</span>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[11px] text-slate-400">Thu phóng:</span>
-          <button type="button" onclick="adjustZoom(-0.1)" class="p-1 rounded bg-slate-700 hover:bg-slate-600 text-white"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="adjustZoom(-0.1)" class="p-1 rounded bg-slate-800 hover:bg-slate-700 text-white"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
           <span id="zoomLabel" class="text-xs font-mono font-semibold text-cyan-300 w-10 text-center">100%</span>
-          <button type="button" onclick="adjustZoom(0.1)" class="p-1 rounded bg-slate-700 hover:bg-slate-600 text-white"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
-          <button type="button" onclick="fitA4ToScreen()" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px] font-medium text-slate-200">Vừa màn hình</button>
+          <button type="button" onclick="adjustZoom(0.1)" class="p-1 rounded bg-slate-800 hover:bg-slate-700 text-white"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+          <button type="button" onclick="fitA4ToScreen()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-200">Vừa khung</button>
         </div>
       </div>
 
-      <!-- A4 Scroll & Scale Container -->
+      <!-- A4 Scale Wrapper -->
       <div id="print-wrapper" class="w-full overflow-x-auto flex justify-center pb-8">
         <div id="a4-scale-container">
 
           <!-- ===============================================================
-               SINGLE-PAGE A4 SHEET: BM.QTQL.35.02 REPLICA (210mm x 297mm)
+               SINGLE-PAGE A4 SHEET: BM.QTQL.35.02 (210mm x 297mm)
                =============================================================== -->
           <div id="a4-sheet" class="a4-paper">
 
-            <!-- TOP HOSPITAL TITLE BAR -->
+            <!-- TOP HOSPITAL HEADER -->
             <div class="flex items-center justify-between border-b-[1.5px] border-black pb-1 mb-1 gap-2">
               <div class="text-left leading-[1.2]">
                 <div class="text-[10px] font-bold uppercase">BỆNH VIỆN PHƯƠNG NAM</div>
                 <div class="text-[10px] font-bold uppercase" id="a4DeptTitle">KHOA KIỂM SOÁT NHIỄM KHUẨN (CSSD)</div>
               </div>
               <div class="text-center flex-1">
-                <div class="text-[13px] font-bold uppercase tracking-tight">PHIẾU THEO DÕI NHIỆT ĐỘ ĐỘ ẨM</div>
+                <div class="text-[13.5px] font-bold uppercase tracking-tight">PHIẾU THEO DÕI NHIỆT ĐỘ ĐỘ ẨM</div>
                 <div class="text-[8.8px] italic" id="a4FormCodeLine">Mã biểu mẫu: BM.QTQL.35.02</div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <div id="a4QrCode" class="p-0.5 border border-black bg-white"></div>
+              <!-- CRISP QR CODE IMAGE -->
+              <div class="flex flex-col items-center shrink-0">
+                <div id="a4QrCode" class="p-[2px] border border-black bg-white flex items-center justify-center"></div>
               </div>
             </div>
 
             <!-- =============================================================
-                 BLOCK 1: NGÀY 1 ĐẾN NGÀY 16
+                 HALF 1: NGÀY 1 ĐẾN NGÀY 16
                  ============================================================= -->
             <div id="block-part-1">
               <table class="form-meta-table">
@@ -543,7 +609,7 @@
                 </tr>
                 <tr>
                   <td>Vị trí: <b id="p1Location">Kho lưu trữ vô trùng — Khoa KSNK (CSSD)</b></td>
-                  <td>Mã số nhiệt ẩm kế: <b id="p1DeviceCode">H86210605</b></td>
+                  <td>Mã số nhiệt ẩm kế: <b id="p1DeviceCode">CSSD-TH-01</b></td>
                 </tr>
                 <tr>
                   <td>Thời gian: <b id="p1MonthYear">Tháng 12 Năm 2026</b></td>
@@ -551,11 +617,9 @@
                 </tr>
               </table>
 
-              <!-- 22-Row Grid + SVG Overlay for Days 1..16 -->
               <div id="gridContainer1" class="mt-[2px]"></div>
 
-              <!-- Footer note & Legend of Block 1 -->
-              <div class="mt-[2px] text-[8.3px] leading-[1.2] flex flex-wrap items-center justify-between gap-1">
+              <div class="mt-[2px] text-[8.2px] leading-[1.2] flex flex-wrap items-center justify-between gap-1">
                 <div>
                   <b>Ghi chú:</b> Ghi nhận vào lúc Sáng (8h-9h) và Chiều (14h – 15h). Khi phát hiện bất thường báo ngay với NVAT/QLKT và thực hiện khắc phục.
                 </div>
@@ -566,11 +630,11 @@
               </div>
             </div>
 
-            <!-- SEPARATOR LINE BETWEEN HALF 1 & HALF 2 -->
+            <!-- DIVIDER -->
             <div class="border-t border-dashed border-slate-500 my-[2px]"></div>
 
             <!-- =============================================================
-                 BLOCK 2: NGÀY 17 ĐẾN NGÀY 31
+                 HALF 2: NGÀY 17 ĐẾN NGÀY 31
                  ============================================================= -->
             <div id="block-part-2">
               <table class="form-meta-table">
@@ -584,7 +648,7 @@
                 </tr>
                 <tr>
                   <td>Vị trí: <b id="p2Location">Kho lưu trữ vô trùng — Khoa KSNK (CSSD)</b></td>
-                  <td>Mã số nhiệt ẩm kế: <b id="p2DeviceCode">H86210605</b></td>
+                  <td>Mã số nhiệt ẩm kế: <b id="p2DeviceCode">CSSD-TH-01</b></td>
                 </tr>
                 <tr>
                   <td>Thời gian: <b id="p2MonthYear">Tháng 12 Năm 2026</b></td>
@@ -592,12 +656,10 @@
                 </tr>
               </table>
 
-              <!-- 22-Row Grid + SVG Overlay for Days 17..31 -->
               <div id="gridContainer2" class="mt-[2px]"></div>
 
-              <!-- Footer note, Legend & Sign-off Block of Block 2 -->
               <div class="mt-[2px] grid grid-cols-12 gap-2 items-start">
-                <div class="col-span-7 text-[8.3px] leading-[1.22]">
+                <div class="col-span-7 text-[8.2px] leading-[1.22]">
                   <div>
                     <b>Ghi chú:</b> Ghi nhận vào lúc Sáng (8h-9h) và Chiều (14h – 15h). Khi phát hiện bất thường báo ngay với NVAT/QLKT và thực hiện khắc phục.
                   </div>
@@ -605,13 +667,12 @@
                     <span style="color:#1d4ed8;">● Nhiệt độ (Màu xanh)</span>
                     <span style="color:#dc2626;">● Độ ẩm (Màu đỏ)</span>
                   </div>
-                  <!-- Dynamic CAPA Summary Line if any incident occurred -->
                   <div id="a4CapaSummaryInline" class="mt-0.5 text-[8px] text-slate-800 italic">
                     Tình trạng tháng: 100% thông số nằm trong giới hạn cho phép.
                   </div>
                 </div>
 
-                <!-- Sign-off Block: Người phụ trách & NVAT/QLKT -->
+                <!-- Sign-off Block -->
                 <div class="col-span-5 text-[8.8px] leading-[1.15]">
                   <div class="text-right italic mb-0.5" id="a4SignDateLine">Ngày …… tháng …… năm 20……</div>
                   <div class="grid grid-cols-2 gap-1 text-center">
@@ -634,33 +695,39 @@
               </div>
             </div>
 
-            <!-- BOTTOM SYSTEM FOOTER -->
+            <!-- FOOTER -->
             <div class="pt-[2px] border-t border-slate-400 flex items-center justify-between text-[7.8px] font-sans text-slate-600">
               <span>Bệnh viện Phương Nam • Khoa Kiểm Soát Nhiễm Khuẩn</span>
               <span class="font-bold text-black">Powered by hungpt</span>
-              <span id="a4PrintTimestamp">Cập nhật: --/--/----</span>
+              <span id="a4PrintTimestamp">Xuất lúc: --/--/----</span>
             </div>
 
           </div>
-          <!-- END A4 SHEET -->
-
         </div>
       </div>
     </section>
   </main>
 
-  <!-- MODAL: CONFIGURE LIMITS, DEVICE CODE & CALIBRATION OFFSETS -->
+  <!-- MODAL: CONFIGURATION & STAFF QUICK LIST -->
   <div id="configModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-400"></i>
-          <span>Cấu Hình Khu Vực, Mã Nhiệt Ẩm Kế & Hiệu Chính</span>
+          <i data-lucide="settings-2" class="w-4 h-4 text-amber-400"></i>
+          <span>Cấu Hình Khu Vực, Hiệu Chính &amp; Nhân Sự Khoa</span>
         </h3>
         <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div id="configFieldsContainer" class="space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div>
+      <div class="max-h-[65vh] overflow-y-auto pr-1 space-y-4">
+        <!-- Quick Staff Names List -->
+        <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+          <label class="block text-xs font-bold text-cyan-300">Danh sách chọn nhanh tên nhân viên (cách nhau bởi dấu phẩy)</label>
+          <input type="text" id="cfgStaffPresets" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+        </div>
+
+        <div id="configFieldsContainer" class="space-y-3"></div>
+      </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-slate-800">
         <button type="button" onclick="resetDefaultConfigs()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-amber-300 border border-slate-700">
@@ -684,8 +751,10 @@
 
   <script>
     // =========================================================================
-    // 1. ZONE CONFIGS (CSSD JCI/BYT + BM.QTQL.35.02 KHO DƯỢC / VẬT TƯ)
+    // 1. DEFAULT CONFIGS & STATE
     // =========================================================================
+    const ZONE_ORDER = ['sterile_storage', 'packaging', 'decontamination', 'pharmacy_supply'];
+
     const DEFAULT_ZONES = {
       sterile_storage: {
         id: 'sterile_storage',
@@ -745,10 +814,13 @@
       }
     };
 
+    const DEFAULT_STAFF_LIST = ['Hùng', 'Mai', 'Tiên', 'Trần Thoa', 'Nguyễn Thoa', 'Thuận'];
+
     const STORAGE_KEYS = {
       RECORDS: 'bm_qtql_35_02_records_v1',
       ZONES: 'bm_qtql_35_02_zones_v1',
       SIGNATURES: 'bm_qtql_35_02_sigs_v1',
+      STAFF_LIST: 'bm_qtql_35_02_staff_presets_v1',
       LAST_STAFF: 'bm_qtql_35_02_staff_v1',
       LAST_CHECKER: 'bm_qtql_35_02_checker_v1'
     };
@@ -758,6 +830,7 @@
       if (!zonesConfig[k]) zonesConfig[k] = JSON.parse(JSON.stringify(DEFAULT_ZONES[k]));
     });
 
+    let staffPresets = JSON.parse(localStorage.getItem(STORAGE_KEYS.STAFF_LIST)) || [...DEFAULT_STAFF_LIST];
     let records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS)) || [];
     let signatures = JSON.parse(localStorage.getItem(STORAGE_KEYS.SIGNATURES)) || {
       managerImg: '',
@@ -768,6 +841,8 @@
 
     let currentZone = 'sterile_storage';
     let currentMonth = '';
+    let currentWorkTab = 'entry';
+    let historyFilter = 'all';
     let currentSigRole = 'manager';
     let currentZoom = 1.0;
 
@@ -807,17 +882,61 @@
         }
       });
 
+      document.getElementById('entryDate').addEventListener('change', updateZoneTabsStatus);
+      document.getElementById('entryShift').addEventListener('change', updateZoneTabsStatus);
+
+      renderQuickStaffChips();
       initSignaturePad();
+      switchWorkTab('entry');
       selectZone('sterile_storage');
       fitA4ToScreen();
       window.addEventListener('resize', fitA4ToScreen);
     });
 
     // =========================================================================
-    // 3. ZONE, SHIFT, CALIBRATION & LIVE THRESHOLD VALIDATION
+    // 3. TABS, QUICK CHIPS & THRESHOLD VALIDATION
     // =========================================================================
+    function switchWorkTab(tab) {
+      currentWorkTab = tab;
+      ['entry', 'history', 'sign'].forEach((t) => {
+        const btn = document.getElementById(`workTab-${t}`);
+        const pane = document.getElementById(`workPane-${t}`);
+        if (t === tab) {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow transition';
+          pane.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-900 transition';
+          pane.classList.add('hidden');
+        }
+      });
+
+      if (tab === 'sign') {
+        setTimeout(resizeSignatureCanvas, 30);
+      }
+      lucide.createIcons();
+    }
+
+    function renderQuickStaffChips() {
+      const sWrap = document.getElementById('staffQuickChips');
+      const cWrap = document.getElementById('checkerQuickChips');
+
+      sWrap.innerHTML = staffPresets.map((name) => `
+        <button type="button" onclick="document.getElementById('entryStaff').value='${escapeHtml(name)}'"
+          class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 hover:text-cyan-200 border border-slate-700 text-[10px] font-medium text-slate-300 transition">
+          ${escapeHtml(name)}
+        </button>
+      `).join('');
+
+      cWrap.innerHTML = staffPresets.map((name) => `
+        <button type="button" onclick="document.getElementById('entryChecker').value='${escapeHtml(name)}'"
+          class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 hover:text-cyan-200 border border-slate-700 text-[10px] font-medium text-slate-300 transition">
+          ${escapeHtml(name)}
+        </button>
+      `).join('');
+    }
+
     function formatHumLimitText(z) {
-      return z.humMin <= 0 ? `≤ ${z.humMax}%` : `${z.humMin} - ${z.humMax}%`;
+      return z.humMin <= 0 ? `≤ ${z.humMax}%` : `${z.humMin}–${z.humMax}%`;
     }
 
     function formatOffset(val) {
@@ -825,29 +944,55 @@
       return num > 0 ? `+${num}` : `${num}`;
     }
 
-    function selectZone(zoneId) {
-      currentZone = zoneId;
+    function updateZoneTabsStatus() {
+      const targetDate = document.getElementById('entryDate').value;
+      const targetShift = document.getElementById('entryShift').value;
+      let doneCount = 0;
 
-      Object.keys(zonesConfig).forEach((key) => {
+      ZONE_ORDER.forEach((key) => {
         const tab = document.getElementById(`tab-${key}`);
-        const badge = document.getElementById(`badge-${key}`);
-        if (!tab || !badge) return;
+        if (!tab) return;
         const z = zonesConfig[key];
-        badge.textContent = `${z.tempMin}–${z.tempMax}°C | ${formatHumLimitText(z)}`;
+        const rec = records.find((r) => r.zone === key && r.date === targetDate && r.shift === targetShift);
+        if (rec) doneCount++;
 
-        if (key === zoneId) {
-          tab.className = 'zone-tab flex flex-col items-center justify-center py-2 px-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-md transition';
-        } else {
-          tab.className = 'zone-tab flex flex-col items-center justify-center py-2 px-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition';
-        }
+        const isActive = key === currentZone;
+        const statusDot = rec
+          ? (rec.isAlert
+              ? `<span class="w-2 h-2 rounded-full bg-red-400 animate-ping"></span>`
+              : `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>`)
+          : `<span class="w-2 h-2 rounded-full bg-slate-600"></span>`;
+
+        tab.className = isActive
+          ? 'zone-tab relative flex flex-col items-start p-2 rounded-xl text-left bg-gradient-to-br from-cyan-600/90 to-blue-700/90 text-white border border-cyan-400/50 shadow-md transition'
+          : 'zone-tab relative flex flex-col items-start p-2 rounded-xl text-left bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition';
+
+        tab.innerHTML = `
+          <div class="w-full flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold truncate">${z.tabLabel}</span>
+            ${statusDot}
+          </div>
+          <span class="text-[9.5px] ${isActive ? 'text-cyan-100' : 'text-slate-400'} mt-0.5">
+            ${z.tempMin}–${z.tempMax}°C | ${formatHumLimitText(z)}
+          </span>
+        `;
       });
 
+      const shiftName = targetShift === 'S' ? 'Sáng' : 'Chiều';
+      document.getElementById('todayRoundsSummary').textContent = `Ca ${shiftName} (${targetDate.split('-').reverse().slice(0,2).join('/')}): ${doneCount}/4 khu vực`;
+    }
+
+    function selectZone(zoneId) {
+      currentZone = zoneId;
+      updateZoneTabsStatus();
+
       const z = zonesConfig[currentZone];
+      document.getElementById('entryPaneZoneTitle').textContent = z.location;
+      document.getElementById('entryPaneDeviceMeta').textContent =
+        `Mã nhiệt ẩm kế: ${z.deviceCode} • Hiệu chính: ${formatOffset(z.tempOffset)}°C | ${formatOffset(z.humOffset)}%`;
       document.getElementById('activeZoneStandardTag').textContent = `${z.tempMin}–${z.tempMax}°C | ${formatHumLimitText(z)}`;
-      document.getElementById('tempLimitHint').textContent = `${z.tempMin} – ${z.tempMax}°C`;
+      document.getElementById('tempLimitHint').textContent = `${z.tempMin}–${z.tempMax}°C`;
       document.getElementById('humLimitHint').textContent = formatHumLimitText(z);
-      document.getElementById('lblTempOffset').textContent = `${formatOffset(z.tempOffset)}°C`;
-      document.getElementById('lblHumOffset').textContent = `${formatOffset(z.humOffset)}%`;
 
       evaluateLiveThresholds();
       refreshAll();
@@ -864,6 +1009,7 @@
         btnC.className = 'py-1 rounded text-xs font-bold bg-amber-500 text-slate-950 shadow transition';
         btnS.className = 'py-1 rounded text-xs font-semibold text-slate-400 hover:text-white transition';
       }
+      updateZoneTabsStatus();
     }
 
     function computeCalibrated(zoneId, rawTemp, rawHum) {
@@ -909,37 +1055,38 @@
 
       if (!isNaN(rawTemp)) {
         const calTemp = Number((rawTemp + (Number(z.tempOffset) || 0)).toFixed(1));
-        calTempEl.innerHTML = `Sau hiệu chính (${formatOffset(z.tempOffset)}): <b class="${(calTemp < z.tempMin || calTemp > z.tempMax) ? 'text-red-400' : 'text-blue-300'}">${calTemp.toFixed(1)}°C</b>`;
-        if (calTemp < z.tempMin || calTemp > z.tempMax) {
+        const isTOut = calTemp < z.tempMin || calTemp > z.tempMax;
+        calTempEl.innerHTML = `<span>Sau hiệu chính (${formatOffset(z.tempOffset)}):</span><b class="${isTOut ? 'text-red-400' : 'text-emerald-400'}">${calTemp.toFixed(1)}°C</b>`;
+        if (isTOut) {
           tempOut = true;
           tempInput.classList.add('border-red-500', 'bg-red-950/40', 'text-red-300');
-          reasons.push(`Nhiệt độ sau hiệu chính ${calTemp.toFixed(1)}°C vượt giới hạn [${z.tempMin}–${z.tempMax}°C]`);
+          reasons.push(`Nhiệt độ ${calTemp.toFixed(1)}°C vượt [${z.tempMin}–${z.tempMax}°C]`);
         } else {
           tempInput.classList.add('border-blue-500');
         }
       } else {
-        calTempEl.innerHTML = `Sau hiệu chính (${formatOffset(z.tempOffset)}): <b class="text-blue-300">--°C</b>`;
+        calTempEl.innerHTML = `<span>Sau hiệu chính (${formatOffset(z.tempOffset)}):</span><b class="text-blue-300">--°C</b>`;
       }
 
       if (!isNaN(rawHum)) {
         const calHum = Number((rawHum + (Number(z.humOffset) || 0)).toFixed(1));
         const isHOut = (z.humMin > 0 && calHum < z.humMin) || calHum > z.humMax;
-        calHumEl.innerHTML = `Sau hiệu chính (${formatOffset(z.humOffset)}): <b class="${isHOut ? 'text-red-400' : 'text-rose-300'}">${calHum.toFixed(1)}%</b>`;
+        calHumEl.innerHTML = `<span>Sau hiệu chính (${formatOffset(z.humOffset)}):</span><b class="${isHOut ? 'text-red-400' : 'text-emerald-400'}">${calHum.toFixed(1)}%</b>`;
         if (isHOut) {
           humOut = true;
           humInput.classList.add('border-red-500', 'bg-red-950/40', 'text-red-300');
-          reasons.push(`Độ ẩm sau hiệu chính ${calHum.toFixed(1)}% vượt giới hạn [${formatHumLimitText(z)}]`);
+          reasons.push(`Độ ẩm ${calHum.toFixed(1)}% vượt [${formatHumLimitText(z)}]`);
         } else {
           humInput.classList.add('border-rose-500');
         }
       } else {
-        calHumEl.innerHTML = `Sau hiệu chính (${formatOffset(z.humOffset)}): <b class="text-rose-300">--%</b>`;
+        calHumEl.innerHTML = `<span>Sau hiệu chính (${formatOffset(z.humOffset)}):</span><b class="text-rose-300">--%</b>`;
       }
 
       if (tempOut || humOut) {
         capaBox.classList.remove('hidden');
         capaField.setAttribute('required', 'required');
-        detailEl.textContent = `${reasons.join(' • ')}. Vui lòng báo NVAT/QLKT & ghi nhận biện pháp khắc phục!`;
+        detailEl.textContent = `${reasons.join(' • ')}.`;
       } else {
         capaBox.classList.add('hidden');
         capaField.removeAttribute('required');
@@ -954,13 +1101,13 @@
     }
 
     // =========================================================================
-    // 4. SAVE, EDIT, DELETE & DEMO DATA
+    // 4. SAVE, ROUND-NEXT, EDIT, DELETE & DEMO
     // =========================================================================
-    function handleSaveEntry(e) {
-      e.preventDefault();
+    function handleSaveEntry(e, moveToNextZone = false) {
+      if (e) e.preventDefault();
 
       const date = document.getElementById('entryDate').value;
-      const shift = document.getElementById('entryShift').value; // 'S' or 'C'
+      const shift = document.getElementById('entryShift').value;
       const time = document.getElementById('entryTime').value;
       const rawTemp = parseFloat(document.getElementById('entryTemp').value);
       const rawHum = parseFloat(document.getElementById('entryHum').value);
@@ -968,13 +1115,18 @@
       const checker = document.getElementById('entryChecker').value.trim();
       const capa = document.getElementById('entryCapa').value.trim();
 
+      if (isNaN(rawTemp) || isNaN(rawHum) || !staff) {
+        showToast('Vui lòng nhập đủ Nhiệt độ, Độ ẩm và NV thực hiện!', true);
+        return false;
+      }
+
       const { calTemp, calHum } = computeCalibrated(currentZone, rawTemp, rawHum);
       const status = checkReadingStatus(currentZone, calTemp, calHum);
 
       if (status.isAlert && !capa) {
-        showToast('Bắt buộc nhập nội dung báo NVAT/QLKT & khắc phục (CAPA)!', true);
+        showToast('Bắt buộc nhập biện pháp xử lý CAPA khi vượt ngưỡng!', true);
         document.getElementById('entryCapa').focus();
-        return;
+        return false;
       }
 
       const recordObj = {
@@ -1012,10 +1164,23 @@
       document.getElementById('entryCapa').value = '';
       evaluateLiveThresholds();
 
-      refreshAll();
-      showToast(status.isAlert
-        ? 'Đã lưu cảnh báo bất thường & nhật ký CAPA!'
-        : 'Đã chấm điểm lên đồ thị BM.QTQL.35.02!', status.isAlert);
+      if (moveToNextZone) {
+        const nextIdx = (ZONE_ORDER.indexOf(currentZone) + 1) % ZONE_ORDER.length;
+        const nextZoneId = ZONE_ORDER[nextIdx];
+        selectZone(nextZoneId);
+        document.getElementById('entryTemp').focus();
+        showToast(`Đã lưu & chuyển sang: ${zonesConfig[nextZoneId].tabLabel}`, status.isAlert);
+      } else {
+        refreshAll();
+        showToast(status.isAlert
+          ? 'Đã lưu cảnh báo bất thường & nhật ký CAPA!'
+          : 'Đã chấm điểm lên phiếu BM.QTQL.35.02!', status.isAlert);
+      }
+      return true;
+    }
+
+    function saveAndNextZone() {
+      handleSaveEntry(null, true);
     }
 
     function quickClickCell(dayNum, shift) {
@@ -1023,6 +1188,7 @@
       const targetDate = `${currentMonth}-${dd}`;
       const existing = records.find((r) => r.id === `${currentZone}_${targetDate}_${shift}`);
 
+      switchWorkTab('entry');
       if (existing) {
         editEntry(existing.id);
       } else {
@@ -1042,6 +1208,7 @@
       const rec = records.find((r) => r.id === id);
       if (!rec) return;
 
+      switchWorkTab('entry');
       if (rec.zone !== currentZone) selectZone(rec.zone);
       document.getElementById('entryDate').value = rec.date;
       setShift(rec.shift);
@@ -1053,7 +1220,6 @@
       document.getElementById('entryCapa').value = rec.capa || '';
 
       evaluateLiveThresholds();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       showToast(`Đang sửa Ngày ${rec.date.split('-')[2]} (${rec.shift === 'S' ? 'Sáng' : 'Chiều'})`);
     }
 
@@ -1110,7 +1276,7 @@
           rawHum: rawH_S,
           temp: calT_S,
           hum: calH_S,
-          staff: d % 2 === 0 ? 'Hùng' : 'Thoa',
+          staff: d % 2 === 0 ? 'Hùng' : 'Trần Thoa',
           checker: 'Mai',
           isAlert: st_S.isAlert,
           reasons: st_S.reasons,
@@ -1150,13 +1316,14 @@
 
       localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
       refreshAll();
-      showToast(`Đã nạp dữ liệu mẫu (${maxDemoDay} ngày) lên đồ thị BM.QTQL.35.02!`);
+      showToast(`Đã nạp dữ liệu mẫu (${maxDemoDay} ngày) lên đồ thị!`);
     }
 
     // =========================================================================
-    // 5. RENDER EXACT BM.QTQL.35.02 GRID + DUAL-LINE SVG OVERLAY (BLUE T° / RED RH)
+    // 5. RENDER EXACT BM.QTQL.35.02 GRID + NON-DISTORTING CIRCULAR MARKERS + QR
     // =========================================================================
     function refreshAll() {
+      updateZoneTabsStatus();
       const z = zonesConfig[currentZone];
       const zoneMonthRecords = records
         .filter((r) => r.zone === currentZone && r.month === currentMonth)
@@ -1169,8 +1336,9 @@
       const compliance = total > 0 ? Math.round(((total - alertCount) / total) * 100) : 100;
 
       document.getElementById('kpiCompliance').textContent = `${compliance}%`;
-      document.getElementById('kpiCompliance').className = `text-xl font-extrabold mt-1 ${compliance === 100 ? 'text-emerald-400' : compliance >= 90 ? 'text-amber-400' : 'text-rose-400'}`;
-      document.getElementById('kpiCount').textContent = `${total} lượt (Sáng / Chiều)`;
+      document.getElementById('kpiCompliance').className = `text-lg font-extrabold ${compliance === 100 ? 'text-emerald-400' : compliance >= 90 ? 'text-amber-400' : 'text-rose-400'}`;
+      document.getElementById('kpiCount').textContent = `(${total} lượt)`;
+      document.getElementById('historyBadgeCount').textContent = total;
 
       if (total > 0) {
         const avgT = (zoneMonthRecords.reduce((s, r) => s + r.temp, 0) / total).toFixed(1);
@@ -1179,14 +1347,13 @@
       } else {
         document.getElementById('kpiAvg').textContent = `--°C / --%`;
       }
-      document.getElementById('kpiOffsetInfo').textContent = `HC: ${formatOffset(z.tempOffset)}°C | ${formatOffset(z.humOffset)}%`;
       document.getElementById('kpiAlerts').textContent = alertCount;
-      document.getElementById('kpiAlerts').className = `text-xl font-extrabold mt-1 ${alertCount > 0 ? 'text-rose-400' : 'text-slate-200'}`;
+      document.getElementById('kpiAlerts').className = `text-lg font-extrabold ${alertCount > 0 ? 'text-rose-400' : 'text-slate-200'}`;
 
-      // 2. Render Sidebar History
+      // 2. Render History List
       renderHistoryList(zoneMonthRecords);
 
-      // 3. Populate A4 Metadata (Both Part 1 & Part 2)
+      // 3. Populate A4 Metadata
       const [yStr, mStr] = currentMonth.split('-');
       const year = parseInt(yStr, 10);
       const month = parseInt(mStr, 10);
@@ -1216,7 +1383,7 @@
       // 5. CAPA inline summary on A4
       const capaInlineEl = document.getElementById('a4CapaSummaryInline');
       if (alertCount === 0) {
-        capaInlineEl.innerHTML = `<span class="text-slate-700">Tình trạng tháng ${mStr}/${yStr}: 100% thông số đạt giới hạn chuẩn (${total} lượt đo).</span>`;
+        capaInlineEl.innerHTML = `<span class="text-slate-700">Tình trạng tháng ${mStr}/${yStr}: 100% thông số đạt giới hạn cho phép (${total} lượt đo).</span>`;
       } else {
         const capaItems = alertRecords.map((r) => {
           const d = r.date.split('-')[2];
@@ -1225,7 +1392,7 @@
         capaInlineEl.innerHTML = `<span class="text-red-800 font-bold not-italic">Xử lý bất thường (${alertCount}):</span> <span class="text-red-900 not-italic">${escapeHtml(capaItems)}</span>`;
       }
 
-      // 6. Update Sign-off date, Signatures, QR & Timestamp
+      // 6. Update Sign-off date, Signatures, Crisp QR & Timestamp
       document.getElementById('a4SignDateLine').textContent = `Ngày …… tháng ${mStr} năm ${yStr}`;
       renderA4Signatures();
       renderA4QrCode(total, compliance, alertCount);
@@ -1237,19 +1404,14 @@
       lucide.createIcons();
     }
 
-    /**
-     * Renders an exact 22-row BM.QTQL.35.02 grid (Left RH 40-82%, Right To 16-31°C)
-     * with SVG dual-line plotting (Blue = Temp, Red = Humidity) precisely aligned to cell centers.
-     */
     function renderHalfGrid(containerId, startDay, endDay, daysInMonth, monthRecords, z) {
       const container = document.getElementById(containerId);
       const numDays = endDay - startDay + 1;
-      const numCols = numDays * 2; // S & C per day
-      const rowH = 11.2; // must match .grid-row-cell height in px
+      const numCols = numDays * 2;
+      const rowH = 11.2;
       const numRows = 22;
       const svgH = numRows * rowH;
 
-      // Build lookup map: day -> { S: rec, C: rec }
       const dayMap = {};
       monthRecords.forEach((r) => {
         const d = parseInt(r.date.split('-')[2], 10);
@@ -1259,7 +1421,6 @@
         }
       });
 
-      // Left axis values (82 down to 40, step 2) & Right axis values (31 down to 16 aligned at row 6..21)
       let gridRowsHtml = '';
       for (let r = 0; r < numRows; r++) {
         const rhVal = 82 - r * 2;
@@ -1277,12 +1438,16 @@
         if (tempVal === z.tempMax) rowClass += ' limit-row-tmax';
         if (tempVal === z.tempMin) rowClass += ' limit-row-tmin';
 
+        // Subtle green tint inside temperature safe band so staff read safe corridor immediately
+        const isSafeTempBand = tempVal !== null && tempVal >= z.tempMin && tempVal <= z.tempMax;
+
         let innerCells = '';
         for (let c = 0; c < numCols; c++) {
           const dayNum = startDay + Math.floor(c / 2);
           const shift = c % 2 === 0 ? 'S' : 'C';
           const isValidDay = dayNum <= daysInMonth;
-          innerCells += `<td class="${isValidDay ? 'clickable-shift' : 'bg-slate-100'}" ${isValidDay ? `onclick="quickClickCell(${dayNum}, '${shift}')"` : ''}></td>`;
+          const cellBg = !isValidDay ? 'bg-slate-100' : (isSafeTempBand ? 'bg-sky-50/45' : '');
+          innerCells += `<td class="${isValidDay ? 'clickable-shift' : ''} ${cellBg}" ${isValidDay ? `onclick="quickClickCell(${dayNum}, '${shift}')"` : ''}></td>`;
         }
 
         gridRowsHtml += `
@@ -1293,7 +1458,6 @@
           </tr>`;
       }
 
-      // Build Buổi (S / C), Ngày, NV thực hiện, NV kiểm tra rows
       let buoiCells = '';
       let ngayCells = '';
       let nvThucHienCells = '';
@@ -1314,18 +1478,14 @@
         ngayCells += `
           <td colspan="2" class="sub-row-cell font-bold ${isValidDay ? 'bg-slate-50' : 'bg-slate-100 text-slate-400'}">${d}</td>`;
 
-        // Staff initials / short name
-        const staffNames = [recS?.staff, recC?.staff].filter(Boolean);
-        const uniqueStaff = [...new Set(staffNames)].join('/');
-        const checkerNames = [recS?.checker, recC?.checker].filter(Boolean);
-        const uniqueChecker = [...new Set(checkerNames)].join('/');
+        const uniqueStaff = [...new Set([recS?.staff, recC?.staff].filter(Boolean))].join('/');
+        const uniqueChecker = [...new Set([recS?.checker, recC?.checker].filter(Boolean))].join('/');
 
         nvThucHienCells += `<td colspan="2" class="staff-row-cell" title="${escapeHtml(uniqueStaff)}">${escapeHtml(uniqueStaff)}</td>`;
         nvKiemTraCells += `<td colspan="2" class="staff-row-cell" title="${escapeHtml(uniqueChecker)}">${escapeHtml(uniqueChecker)}</td>`;
       }
 
-      // Compute SVG coordinates for Temperature (Blue) & Humidity (Red)
-      // SVG viewBox width = numCols * 100 (so each column is 100 units wide, center at c * 100 + 50)
+      // Compute SVG Polyline & Crisp HTML Circular Dots
       const svgW = numCols * 100;
       const tempPoints = [];
       const humPoints = [];
@@ -1337,31 +1497,45 @@
         if (!rec) continue;
 
         const cx = c * 100 + 50;
+        const leftPct = ((c + 0.5) / numCols) * 100;
 
-        // Temperature Y mapping: row 6 = 31°C, row 21 = 16°C => r_temp = 37 - T
+        // Temperature Y mapping
         const rTemp = 37 - rec.temp;
         const cyTemp = Math.max(3, Math.min(svgH - 3, (rTemp + 0.5) * rowH));
-        tempPoints.push({ x: cx, y: cyTemp, val: rec.temp, isOut: rec.temp < z.tempMin || rec.temp > z.tempMax });
+        const topTempPct = (cyTemp / svgH) * 100;
+        tempPoints.push({
+          x: cx,
+          y: cyTemp,
+          leftPct,
+          topPct: topTempPct,
+          isOut: rec.temp < z.tempMin || rec.temp > z.tempMax
+        });
 
-        // Humidity Y mapping: row 0 = 82%, row 21 = 40% => r_hum = (82 - RH) / 2
+        // Humidity Y mapping
         const rHum = (82 - rec.hum) / 2;
         const cyHum = Math.max(3, Math.min(svgH - 3, (rHum + 0.5) * rowH));
+        const topHumPct = (cyHum / svgH) * 100;
         const isHOut = (z.humMin > 0 && rec.hum < z.humMin) || rec.hum > z.humMax;
-        humPoints.push({ x: cx, y: cyHum, val: rec.hum, isOut: isHOut });
+        humPoints.push({
+          x: cx,
+          y: cyHum,
+          leftPct,
+          topPct: topHumPct,
+          isOut: isHOut
+        });
       }
 
       const tempPolyline = tempPoints.map((p) => `${p.x},${p.y}`).join(' ');
       const humPolyline = humPoints.map((p) => `${p.x},${p.y}`).join(' ');
 
-      const tempDotsSvg = tempPoints.map((p) => `
-        <circle cx="${p.x}" cy="${p.y}" r="${p.isOut ? 18 : 13}" fill="${p.isOut ? '#fef08a' : '#1d4ed8'}" stroke="#1d4ed8" stroke-width="${p.isOut ? 7 : 3}" />
+      const tempDotsHtml = tempPoints.map((p) => `
+        <div class="plot-dot plot-dot-temp ${p.isOut ? 'plot-dot-alert' : ''}" style="left:${p.leftPct}%; top:${p.topPct}%;"></div>
       `).join('');
 
-      const humDotsSvg = humPoints.map((p) => `
-        <circle cx="${p.x}" cy="${p.y}" r="${p.isOut ? 18 : 13}" fill="${p.isOut ? '#fef08a' : '#dc2626'}" stroke="#dc2626" stroke-width="${p.isOut ? 7 : 3}" />
+      const humDotsHtml = humPoints.map((p) => `
+        <div class="plot-dot plot-dot-hum ${p.isOut ? 'plot-dot-alert' : ''}" style="left:${p.leftPct}%; top:${p.topPct}%;"></div>
       `).join('');
 
-      // Left axis column = 62px, Right axis column = 64px, middle grid flexes cleanly
       container.innerHTML = `
         <div class="relative w-full">
           <table class="grid-matrix-table">
@@ -1373,7 +1547,7 @@
             <thead>
               <tr>
                 <th class="h-[15px] bg-slate-100 text-[8.5px]">Độ ẩm (%)</th>
-                <th colspan="${numCols}" class="h-[15px] bg-slate-50 text-[8.2px] font-normal text-slate-600">
+                <th colspan="${numCols}" class="h-[15px] bg-slate-50 text-[8.2px] font-normal text-slate-700">
                   Biểu đồ theo dõi Nhiệt độ (°C) &amp; Độ ẩm (%RH) — Ngày ${startDay} đến ${endDay}
                 </th>
                 <th class="h-[15px] bg-slate-100 text-[8.5px]">Nhiệt độ (°C)</th>
@@ -1404,29 +1578,46 @@
             </tbody>
           </table>
 
-          <!-- SVG LINE CHART OVERLAY ALIGNED EXACTLY OVER THE 22-ROW DATA CELLS -->
-          <svg viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none"
-            style="position:absolute; top:15px; left:62px; width:calc(100% - 126px); height:${svgH}px; pointer-events:none; overflow:visible;">
-            ${tempPolyline ? `<polyline fill="none" stroke="#1d4ed8" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" points="${tempPolyline}" />` : ''}
-            ${humPolyline ? `<polyline fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" points="${humPolyline}" />` : ''}
-            ${tempDotsSvg}
-            ${humDotsSvg}
-          </svg>
+          <!-- LINE LAYER (SVG with non-scaling-stroke) + CRISP CIRCULAR DOTS LAYER -->
+          <div style="position:absolute; top:15px; left:62px; width:calc(100% - 126px); height:${svgH}px; pointer-events:none;">
+            <svg viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none" class="w-full h-full overflow-visible block">
+              ${tempPolyline ? `<polyline fill="none" stroke="#1d4ed8" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" points="${tempPolyline}" />` : ''}
+              ${humPolyline ? `<polyline fill="none" stroke="#dc2626" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" points="${humPolyline}" />` : ''}
+            </svg>
+            ${tempDotsHtml}
+            ${humDotsHtml}
+          </div>
         </div>
       `;
     }
 
+    function setHistoryFilter(filter) {
+      historyFilter = filter;
+      const btnAll = document.getElementById('histFilter-all');
+      const btnAlert = document.getElementById('histFilter-alert');
+      if (filter === 'all') {
+        btnAll.className = 'px-2.5 py-1 rounded text-[11px] font-bold bg-cyan-600 text-white';
+        btnAlert.className = 'px-2.5 py-1 rounded text-[11px] font-semibold text-slate-400 hover:text-white';
+      } else {
+        btnAlert.className = 'px-2.5 py-1 rounded text-[11px] font-bold bg-rose-600 text-white';
+        btnAll.className = 'px-2.5 py-1 rounded text-[11px] font-semibold text-slate-400 hover:text-white';
+      }
+      refreshAll();
+    }
+
     function renderHistoryList(list) {
       const container = document.getElementById('historyList');
-      if (list.length === 0) {
+      const filtered = historyFilter === 'alert' ? list.filter((r) => r.isAlert) : list;
+
+      if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-5 text-xs text-slate-500 border border-dashed border-slate-700 rounded-xl">
-            Chưa có dữ liệu tháng này.<br/>Nhập thông số bên trên hoặc bấm <b>"Dữ liệu mẫu"</b> để kiểm thử.
+          <div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+            ${historyFilter === 'alert' ? 'Không có sự cố vượt ngưỡng nào trong tháng.' : 'Chưa có dữ liệu ghi nhận trong tháng này.'}
           </div>`;
         return;
       }
 
-      const reversed = [...list].reverse();
+      const reversed = [...filtered].reverse();
       container.innerHTML = reversed.map((r) => {
         const day = r.date.split('-')[2];
         const shiftLabel = r.shift === 'S' ? 'Sáng (S)' : 'Chiều (C)';
@@ -1435,14 +1626,14 @@
           : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
 
         return `
-          <div class="p-2.5 rounded-xl bg-slate-900/90 border ${r.isAlert ? 'border-red-500/60' : 'border-slate-700/80'} flex items-center justify-between gap-2">
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border ${r.isAlert ? 'border-red-500/60' : 'border-slate-800'} flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-white">Ngày ${day} • ${shiftLabel}</span>
                 <span class="text-[10px] px-1.5 py-0.2 rounded border ${badgeClass} font-semibold">
                   ${r.isAlert ? 'Vượt ngưỡng' : 'Đạt'}
                 </span>
-                <span class="text-[10px] text-slate-400">${r.time || ''}</span>
+                <span class="text-[10px] text-slate-500">${r.time || ''}</span>
               </div>
               <div class="text-xs mt-1 font-mono ${r.isAlert ? 'text-red-300 font-bold' : 'text-cyan-300'}">
                 To: ${r.temp.toFixed(1)}°C &nbsp;|&nbsp; RH: ${r.hum.toFixed(1)}% <span class="font-sans text-[11px] text-slate-400">• TH: ${escapeHtml(r.staff)}${r.checker ? ` | KT: ${escapeHtml(r.checker)}` : ''}</span>
@@ -1464,47 +1655,46 @@
 
     function renderA4QrCode(total, compliance, alertCount) {
       const qrContainer = document.getElementById('a4QrCode');
-      qrContainer.innerHTML = '';
-
       const z = zonesConfig[currentZone];
-      const qrPayload = [
-        'BV PHUONG NAM',
-        z.formCode,
-        z.location,
-        `Ky: ${currentMonth}`,
-        `Luot: ${total} | Dat: ${compliance}% | Vuot: ${alertCount}`,
-        'Powered by hungpt'
-      ].join(' | ');
+      const qrText = `BV PHUONG NAM | ${z.formCode} | ${z.deviceCode} | ${currentMonth} | Dat:${compliance}% | Powered by hungpt`;
 
-      new QRCode(qrContainer, {
-        text: qrPayload,
-        width: 36,
-        height: 36,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.L
-      });
+      try {
+        if (typeof qrcode === 'function') {
+          const qr = qrcode(0, 'M');
+          qr.addData(qrText);
+          qr.make();
+          const dataUrl = qr.createDataURL(2, 0);
+          qrContainer.innerHTML = `<img src="${dataUrl}" alt="QR Xác thực" style="width:36px; height:36px; display:block;" />`;
+        }
+      } catch (err) {
+        console.warn('QR fallback:', err);
+      }
     }
 
     // =========================================================================
-    // 6. TOUCH SIGNATURE PAD (NGƯỜI PHỤ TRÁCH / NVAT-QLKT)
+    // 6. TOUCH SIGNATURE PAD
     // =========================================================================
     let sigCanvas, sigCtx, isDrawing = false;
 
-    function initSignaturePad() {
-      sigCanvas = document.getElementById('signatureCanvas');
-      sigCtx = sigCanvas.getContext('2d');
-
+    function resizeSignatureCanvas() {
+      if (!sigCanvas) return;
       const rect = sigCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       const dpr = window.devicePixelRatio || 1;
       sigCanvas.width = rect.width * dpr;
       sigCanvas.height = rect.height * dpr;
+      sigCtx.setTransform(1, 0, 0, 1, 0, 0);
       sigCtx.scale(dpr, dpr);
       sigCtx.lineCap = 'round';
       sigCtx.lineJoin = 'round';
       sigCtx.lineWidth = 2.3;
       sigCtx.strokeStyle = '#0f172a';
+      loadSignatureOntoCanvas();
+    }
 
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signatureCanvas');
+      sigCtx = sigCanvas.getContext('2d');
       switchSigRole('manager');
 
       const getPos = (e) => {
@@ -1624,7 +1814,7 @@
     }
 
     // =========================================================================
-    // 7. ZOOM & EXPORT TO PDF A4 (html2canvas + jsPDF)
+    // 7. ZOOM & EXPORT PDF A4
     // =========================================================================
     function applyZoom(zoom) {
       currentZoom = Math.max(0.45, Math.min(1.2, Number(zoom.toFixed(2))));
@@ -1652,7 +1842,7 @@
       const btn = document.getElementById('btnExportPdf');
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Đang xuất PDF...</span>`;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Đang xuất PDF...</span>`;
       lucide.createIcons();
 
       const scaleContainer = document.getElementById('a4-scale-container');
@@ -1696,8 +1886,11 @@
     // 8. CONFIG MODAL & BACKUP/RESTORE
     // =========================================================================
     function openConfigModal() {
+      document.getElementById('cfgStaffPresets').value = staffPresets.join(', ');
       const container = document.getElementById('configFieldsContainer');
-      container.innerHTML = Object.values(zonesConfig).map((z) => `
+      container.innerHTML = ZONE_ORDER.map((id) => {
+        const z = zonesConfig[id];
+        return `
         <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-cyan-300">${z.tabLabel}</span>
@@ -1740,7 +1933,7 @@
             </div>
           </div>
         </div>
-      `).join('');
+      `;}).join('');
 
       document.getElementById('configModal').classList.remove('hidden');
     }
@@ -1750,7 +1943,15 @@
     }
 
     function saveConfigModal() {
-      Object.keys(zonesConfig).forEach((id) => {
+      const rawStaffStr = document.getElementById('cfgStaffPresets').value;
+      const parsedStaff = rawStaffStr.split(',').map((s) => s.trim()).filter(Boolean);
+      if (parsedStaff.length > 0) {
+        staffPresets = parsedStaff;
+        localStorage.setItem(STORAGE_KEYS.STAFF_LIST, JSON.stringify(staffPresets));
+        renderQuickStaffChips();
+      }
+
+      ZONE_ORDER.forEach((id) => {
         zonesConfig[id].location = document.getElementById(`cfg_${id}_loc`).value.trim();
         zonesConfig[id].deviceCode = document.getElementById(`cfg_${id}_dev`).value.trim();
         zonesConfig[id].tempMin = parseFloat(document.getElementById(`cfg_${id}_tMin`).value);
@@ -1761,7 +1962,6 @@
         zonesConfig[id].humOffset = parseFloat(document.getElementById(`cfg_${id}_hOff`).value) || 0;
       });
 
-      // Re-calculate calibrated values & alert statuses
       records = records.map((r) => {
         const rawT = r.rawTemp !== undefined ? r.rawTemp : r.temp;
         const rawH = r.rawHum !== undefined ? r.rawHum : r.hum;
@@ -1779,7 +1979,10 @@
 
     function resetDefaultConfigs() {
       zonesConfig = JSON.parse(JSON.stringify(DEFAULT_ZONES));
+      staffPresets = [...DEFAULT_STAFF_LIST];
       localStorage.setItem(STORAGE_KEYS.ZONES, JSON.stringify(zonesConfig));
+      localStorage.setItem(STORAGE_KEYS.STAFF_LIST, JSON.stringify(staffPresets));
+      renderQuickStaffChips();
       openConfigModal();
       selectZone(currentZone);
       showToast('Đã khôi phục thông số mặc định.');
@@ -1790,6 +1993,7 @@
         hospital: 'Bệnh viện Phương Nam — Khoa KSNK (BM.QTQL.35.02)',
         exportedAt: new Date().toISOString(),
         zonesConfig,
+        staffPresets,
         records,
         signatures
       };
@@ -1812,14 +2016,17 @@
           const data = JSON.parse(evt.target.result);
           if (data.records) records = data.records;
           if (data.zonesConfig) zonesConfig = data.zonesConfig;
+          if (data.staffPresets) staffPresets = data.staffPresets;
           if (data.signatures) signatures = data.signatures;
 
           localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
           localStorage.setItem(STORAGE_KEYS.ZONES, JSON.stringify(zonesConfig));
+          localStorage.setItem(STORAGE_KEYS.STAFF_LIST, JSON.stringify(staffPresets));
           localStorage.setItem(STORAGE_KEYS.SIGNATURES, JSON.stringify(signatures));
 
           document.getElementById('signerManagerName').value = signatures.managerName || '';
           document.getElementById('signerQaName').value = signatures.qaName || '';
+          renderQuickStaffChips();
           loadSignatureOntoCanvas();
           selectZone(currentZone);
           showToast('Đã khôi phục dữ liệu thành công!');
