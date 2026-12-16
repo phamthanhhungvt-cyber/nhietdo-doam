@@ -250,15 +250,18 @@
             <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5">
               <i data-lucide="building-2" class="w-3.5 h-3.5 text-amber-400"></i>
               <select id="deptSelector" onchange="handleDepartmentChange(this.value)" class="bg-transparent text-xs font-bold text-amber-300 focus:outline-none cursor-pointer pr-1">
-                <!-- Populated dynamically -->
               </select>
             </div>
           </div>
-          <p class="text-[11px] text-slate-400 flex items-center gap-2">
+          <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-2 mt-0.5">
             <span>Bệnh viện Phương Nam</span>
             <span>•</span>
             <span id="headerSyncStatus" class="text-slate-400">Lưu cục bộ trình duyệt</span>
-          </p>
+            <button id="btnManualSync" type="button" onclick="syncTwoWay(true)" class="hidden inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold transition" title="Đồng bộ 2 chiều ngay với Google Sheets">
+              <i id="syncSpinIcon" data-lucide="refresh-cw" class="w-2.5 h-2.5"></i>
+              <span>Đồng bộ ngay</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -276,10 +279,10 @@
           <span class="hidden md:inline">Link &amp; Tem QR</span>
         </button>
 
-        <!-- Manage Departments & Rooms -->
-        <button onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-300 transition" title="Thêm/sửa Khoa, Phòng, ngưỡng chuẩn & hiệu chính">
+        <!-- Manage Departments, Rooms & Google Sheets -->
+        <button onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-300 transition" title="Quản lý Khoa, Phòng & Đồng bộ Google Sheets">
           <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Quản lý Khoa/Phòng</span>
+          <span class="hidden sm:inline">Cấu hình &amp; Sheets</span>
         </button>
 
         <!-- Demo Data -->
@@ -321,7 +324,6 @@
           <span id="todayRoundsSummary" class="text-[11px] font-medium text-cyan-400">Ca Sáng: 0/0 phòng</span>
         </div>
         <div id="roomTabsGrid" class="grid grid-cols-2 sm:grid-cols-2 gap-1.5 max-h-[140px] overflow-y-auto pr-0.5">
-          <!-- Populated dynamically -->
         </div>
       </div>
 
@@ -408,7 +410,7 @@
 
               <div class="col-span-3">
                 <label class="block text-[11px] font-medium text-slate-400 mb-1">Giờ đo</label>
-                <input type="time" id="entryTime" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none" />
+                <input type="time" id="entryTime" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none" />
               </div>
             </div>
 
@@ -492,7 +494,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
               <button type="submit" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="check" class="w-4 h-4"></i>
-                <span>Lưu lên phiếu</span>
+                <span>Lưu &amp; Đồng bộ</span>
               </button>
               <button type="button" onclick="saveAndNextRoom()" class="py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-lg shadow-cyan-600/20 flex items-center justify-center gap-1.5 transition" title="Lưu phòng này và chuyển sang phòng tiếp theo trong khoa">
                 <span>Lưu &amp; Phòng tiếp theo</span>
@@ -728,22 +730,22 @@
   </main>
 
   <!-- =========================================================================
-       MODAL 1: QUẢN LÝ KHOA / PHÒNG, NGƯỠNG CHUẨN, HIỆU CHÍNH & GOOGLE SHEETS
+       MODAL 1: QUẢN LÝ KHOA / PHÒNG & ĐỒNG BỘ 2 CHIỀU GOOGLE SHEETS
        ========================================================================= -->
   <div id="configModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="building-2" class="w-4 h-4 text-amber-400"></i>
-          <span>Quản Lý Khoa/Phòng, Vị Trí Đo &amp; Đồng Bộ Dữ Liệu</span>
+          <i data-lucide="settings-2" class="w-4 h-4 text-amber-400"></i>
+          <span>Cấu Hình Khoa/Phòng &amp; Đồng Bộ 2 Chiều Google Sheets</span>
         </h3>
         <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <!-- Modal Sub-tabs -->
       <div class="flex gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-        <button type="button" onclick="switchConfigTab('rooms')" id="cfgTab-rooms" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition">1. Phòng / Nhiệt ẩm kế của Khoa</button>
-        <button type="button" onclick="switchConfigTab('depts')" id="cfgTab-depts" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition">2. Danh sách Khoa/Phòng toàn viện</button>
+        <button type="button" onclick="switchConfigTab('rooms')" id="cfgTab-rooms" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition">1. Phòng đo của Khoa</button>
+        <button type="button" onclick="switchConfigTab('depts')" id="cfgTab-depts" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition">2. Khoa/Phòng toàn viện</button>
         <button type="button" onclick="switchConfigTab('sync')" id="cfgTab-sync" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition">3. Đồng bộ Google Sheets</button>
       </div>
 
@@ -785,19 +787,31 @@
         <div id="configDeptsList" class="space-y-2"></div>
       </div>
 
-      <!-- SUB-TAB C: GOOGLE SHEETS SYNC -->
+      <!-- SUB-TAB C: TWO-WAY GOOGLE SHEETS SYNC -->
       <div id="cfgPane-sync" class="hidden max-h-[60vh] overflow-y-auto pr-1 space-y-3">
-        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2.5">
-          <div class="text-xs font-bold text-cyan-300">Kết nối Google Apps Script Web App (Tùy chọn)</div>
-          <p class="text-[11px] text-slate-300 leading-relaxed">
-            Khi dán đường dẫn Web App từ Google Apps Script vào ô dưới đây, mọi lượt đo từ điện thoại hoặc máy tính của các khoa sẽ tự động gửi về lưu tập trung trên Google Sheets (đồng thời vẫn lưu dự phòng trên trình duyệt).
-          </p>
-          <input type="url" id="cfgGasUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-mono" />
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-[11px] text-slate-400">Chưa có Apps Script? Sao chép mã mẫu chuẩn:</span>
-            <button type="button" onclick="copyGasTemplate()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold text-cyan-300 flex items-center gap-1">
-              <i data-lucide="copy" class="w-3 h-3"></i> Copy mã Apps Script
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cyan-300">URL Web App Google Apps Script (Đồng bộ 2 chiều)</span>
+            <span id="modalSyncBadge" class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700">Chưa kết nối</span>
+          </div>
+
+          <input type="url" id="cfgGasUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-mono focus:border-cyan-500 focus:outline-none" />
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="testAndPullGoogleSheets()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Kết nối &amp; Tải dữ liệu từ Sheet
             </button>
+            <button type="button" onclick="pushAllLocalToSheets()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Đẩy toàn bộ dữ liệu máy này lên Sheet
+            </button>
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 space-y-1">
+            <div class="font-semibold text-amber-300">Cơ chế đồng bộ 2 chiều tự động:</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-400">
+              <li>Khi <b>Lưu</b> hoặc <b>Xóa</b> một lượt đo, web tự động cập nhật trực tiếp dòng tương ứng trên Google Sheets (không tạo dòng trùng khi sửa).</li>
+              <li>Khi mở web, chuyển Khoa hoặc bấm <b>Đồng bộ ngay</b>, hệ thống tự động tải dữ liệu mới nhất từ các máy/điện thoại khác về phiếu A4.</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -828,6 +842,12 @@
       </div>
 
       <div class="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+        <!-- Include GAS sync URL toggle -->
+        <label id="qrIncludeGasWrapper" class="hidden flex items-center gap-2 p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200 cursor-pointer">
+          <input type="checkbox" id="chkIncludeGasInQr" checked onchange="renderQrShareModalContent()" class="rounded text-emerald-500 focus:ring-0" />
+          <span>Tự động nhúng cấu hình đồng bộ Google Sheets vào Link &amp; Mã QR (điện thoại quét QR sẽ tự kết nối Sheet ngay)</span>
+        </label>
+
         <!-- Department Deep Link -->
         <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-1.5">
           <div class="text-xs font-bold text-amber-300" id="qrModalDeptTitle">Link truy cập riêng cho Khoa Xét nghiệm:</div>
@@ -837,7 +857,6 @@
               Copy Link
             </button>
           </div>
-          <p class="text-[11px] text-slate-400">Gửi link này cho nhân viên khoa; khi mở sẽ vào thẳng danh sách phòng của khoa đó.</p>
         </div>
 
         <!-- Room QR Cards Grid -->
@@ -860,6 +879,12 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 0. OPTIONAL HARDCODED DEFAULT GOOGLE APPS SCRIPT WEB APP URL
+    //    (Dán URL Web App vào đây nếu muốn cố định sẵn trong mã nguồn)
+    // =========================================================================
+    const DEFAULT_GAS_WEBAPP_URL = '';
+
     // =========================================================================
     // 1. MULTI-DEPARTMENT HIERARCHY (KHOA/PHÒNG -> VỊ TRÍ / NHIỆT ẨM KẾ)
     // =========================================================================
@@ -1005,19 +1030,21 @@
     };
 
     const STORAGE_KEYS = {
-      DEPARTMENTS: 'bvpn_nhietam_depts_v3',
-      RECORDS: 'bvpn_nhietam_records_v3',
-      SIGNATURES: 'bvpn_nhietam_sigs_v3',
-      GAS_URL: 'bvpn_nhietam_gas_url_v3',
-      LAST_DEPT: 'bvpn_nhietam_last_dept_v3',
+      DEPARTMENTS: 'bvpn_nhietam_depts_v4',
+      RECORDS: 'bvpn_nhietam_records_v4',
+      DELETED_IDS: 'bvpn_nhietam_deleted_v4',
+      SIGNATURES: 'bvpn_nhietam_sigs_v4',
+      GAS_URL: 'bvpn_nhietam_gas_url_v4',
+      LAST_DEPT: 'bvpn_nhietam_last_dept_v4',
       LAST_STAFF_PREFIX: 'bvpn_nhietam_staff_',
       LAST_CHECKER_PREFIX: 'bvpn_nhietam_checker_'
     };
 
     let departments = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEPARTMENTS)) || JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS));
     let records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS)) || [];
+    let deletedIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.DELETED_IDS)) || [];
     let signaturesByDept = JSON.parse(localStorage.getItem(STORAGE_KEYS.SIGNATURES)) || {};
-    let gasWebAppUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || '';
+    let gasWebAppUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_WEBAPP_URL;
 
     let currentDeptId = 'xet-nghiem';
     let currentRoomId = '';
@@ -1026,9 +1053,10 @@
     let historyFilter = 'all';
     let currentSigRole = 'manager';
     let currentZoom = 1.0;
+    let isSyncing = false;
 
     // =========================================================================
-    // 2. INITIALIZATION & URL ROUTING (?khoa=...&phong=...)
+    // 2. INITIALIZATION & URL ROUTING (?khoa=...&phong=...&gas=...)
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
@@ -1046,12 +1074,18 @@
       document.getElementById('entryTime').value = `${hh}:${min}`;
       setShift(now.getHours() < 12 ? 'S' : 'C');
 
-      // Check URL Parameters for Deep-Linking (?khoa=xet-nghiem&phong=xn-sinh-hoa)
+      // Check URL Parameters for Deep-Linking & Auto-Provisioning GAS URL
       const params = new URLSearchParams(window.location.search);
       const urlDept = params.get('khoa');
       const urlRoom = params.get('phong');
-      const savedDept = localStorage.getItem(STORAGE_KEYS.LAST_DEPT);
+      const urlGas = params.get('gas');
 
+      if (urlGas && urlGas.startsWith('https://script.google.com/')) {
+        gasWebAppUrl = urlGas.trim();
+        localStorage.setItem(STORAGE_KEYS.GAS_URL, gasWebAppUrl);
+      }
+
+      const savedDept = localStorage.getItem(STORAGE_KEYS.LAST_DEPT);
       if (urlDept && departments[urlDept]) {
         currentDeptId = urlDept;
       } else if (savedDept && departments[savedDept]) {
@@ -1069,15 +1103,26 @@
           const dayPart = document.getElementById('entryDate').value.split('-')[2] || '01';
           document.getElementById('entryDate').value = `${currentMonth}-${dayPart}`;
           refreshAll();
+          if (gasWebAppUrl) syncTwoWay(false);
         }
       });
 
       document.getElementById('entryDate').addEventListener('change', renderRoomTabs);
-      updateSyncStatusBadge();
       initSignaturePad();
       switchWorkTab('entry');
       fitA4ToScreen();
       window.addEventListener('resize', fitA4ToScreen);
+
+      // Initial Two-Way Sync + Auto-refresh every 60s if connected to Google Sheets
+      updateSyncStatusUI(gasWebAppUrl ? 'idle' : 'offline');
+      if (gasWebAppUrl) {
+        syncTwoWay(false);
+        setInterval(() => {
+          if (!document.hidden && gasWebAppUrl && !isSyncing) {
+            syncTwoWay(false);
+          }
+        }, 60000);
+      }
     });
 
     function getCurrentDept() {
@@ -1097,7 +1142,201 @@
     }
 
     // =========================================================================
-    // 3. DEPARTMENT & ROOM NAVIGATION
+    // 3. TWO-WAY SYNC ENGINE (WEB <-> GOOGLE APPS SCRIPT <-> GOOGLE SHEETS)
+    // =========================================================================
+    function updateSyncStatusUI(state, customMsg = '') {
+      const statusEl = document.getElementById('headerSyncStatus');
+      const syncBtn = document.getElementById('btnManualSync');
+      const spinIcon = document.getElementById('syncSpinIcon');
+      const modalBadge = document.getElementById('modalSyncBadge');
+
+      if (!gasWebAppUrl) {
+        statusEl.innerHTML = `<span>Lưu cục bộ trình duyệt</span>`;
+        syncBtn.classList.add('hidden');
+        if (modalBadge) {
+          modalBadge.textContent = 'Chưa kết nối';
+          modalBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700';
+        }
+        return;
+      }
+
+      syncBtn.classList.remove('hidden');
+
+      if (state === 'syncing') {
+        statusEl.innerHTML = `<span class="text-cyan-400 font-semibold">↻ Đang đồng bộ 2 chiều...</span>`;
+        if (spinIcon) spinIcon.classList.add('animate-spin');
+      } else if (state === 'ok') {
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        statusEl.innerHTML = `<span class="text-emerald-400 font-semibold">● Đã đồng bộ Sheets (${timeStr})</span>`;
+        if (spinIcon) spinIcon.classList.remove('animate-spin');
+        if (modalBadge) {
+          modalBadge.textContent = 'Đang kết nối 2 chiều';
+          modalBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-semibold';
+        }
+      } else if (state === 'error') {
+        statusEl.innerHTML = `<span class="text-amber-400 font-semibold">⚠ ${customMsg || 'Mất kết nối Sheet (đang lưu tạm)'}</span>`;
+        if (spinIcon) spinIcon.classList.remove('animate-spin');
+        if (modalBadge) {
+          modalBadge.textContent = 'Lỗi kết nối';
+          modalBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-500/40';
+        }
+      } else {
+        statusEl.innerHTML = `<span class="text-cyan-300">● Sẵn sàng đồng bộ Sheets</span>`;
+        if (spinIcon) spinIcon.classList.remove('animate-spin');
+      }
+    }
+
+    /**
+     * Full Two-Way Sync:
+     * 1. Process any pending local deletions on Google Sheets.
+     * 2. Pull remote records for currentMonth from Google Sheets (doGet).
+     * 3. Merge remote & local records using updatedAt timestamp (Last-Write-Wins).
+     * 4. Push any local-only or newer local records back up to Google Sheets (doPost bulkUpsert).
+     */
+    async function syncTwoWay(showFeedback = false) {
+      if (!gasWebAppUrl || isSyncing) return;
+      isSyncing = true;
+      updateSyncStatusUI('syncing');
+
+      try {
+        // Step 1: Flush pending deletions to cloud
+        if (deletedIds.length > 0) {
+          for (const delId of [...deletedIds]) {
+            await postToGas({ action: 'delete', id: delId });
+            deletedIds = deletedIds.filter((x) => x !== delId);
+          }
+          localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(deletedIds));
+        }
+
+        // Step 2: Pull remote records for currentMonth
+        const pullUrl = `${gasWebAppUrl}${gasWebAppUrl.includes('?') ? '&' : '?'}action=pull&month=${encodeURIComponent(currentMonth)}&_t=${Date.now()}`;
+        const res = await fetch(pullUrl, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const payload = await res.json();
+        if (payload.status !== 'ok' || !Array.isArray(payload.records)) {
+          throw new Error(payload.message || 'Phản hồi Apps Script không hợp lệ');
+        }
+
+        const remoteRecords = payload.records;
+        const remoteMap = new Map();
+        remoteRecords.forEach((r) => {
+          if (r && r.id) remoteMap.set(r.id, r);
+        });
+
+        const localMap = new Map();
+        records.forEach((r) => localMap.set(r.id, r));
+
+        const toPushUp = [];
+        let hasLocalChanges = false;
+
+        // Step 3a: Compare remote -> local
+        remoteMap.forEach((remRec, id) => {
+          if (deletedIds.includes(id)) return;
+          const locRec = localMap.get(id);
+          if (!locRec) {
+            localMap.set(id, remRec);
+            hasLocalChanges = true;
+          } else {
+            const remTime = new Date(remRec.updatedAt || 0).getTime();
+            const locTime = new Date(locRec.updatedAt || 0).getTime();
+            if (remTime > locTime + 500) {
+              localMap.set(id, remRec);
+              hasLocalChanges = true;
+            } else if (locTime > remTime + 500) {
+              toPushUp.push(locRec);
+            }
+          }
+        });
+
+        // Step 3b: Find local records for currentMonth that don't exist on cloud yet
+        localMap.forEach((locRec, id) => {
+          if (locRec.month === currentMonth && !remoteMap.has(id)) {
+            toPushUp.push(locRec);
+          }
+        });
+
+        // Step 4: Push newer/missing local records to cloud
+        if (toPushUp.length > 0) {
+          await postToGas({ action: 'bulkUpsert', records: toPushUp });
+        }
+
+        if (hasLocalChanges) {
+          records = Array.from(localMap.values());
+          localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+          refreshAll();
+        }
+
+        updateSyncStatusUI('ok');
+        if (showFeedback) {
+          showToast(`Đồng bộ 2 chiều thành công (${remoteRecords.length} bản ghi trên Sheet)!`);
+        }
+      } catch (err) {
+        console.error('Two-way sync error:', err);
+        updateSyncStatusUI('error', 'Chưa đồng bộ được Sheet');
+        if (showFeedback) {
+          showToast('Không thể kết nối Google Apps Script. Hãy kiểm tra URL & quyền truy cập "Anyone"!', true);
+        }
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function postToGas(bodyObj) {
+      if (!gasWebAppUrl) return null;
+      const res = await fetch(gasWebAppUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(bodyObj)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    async function testAndPullGoogleSheets() {
+      const inputUrl = document.getElementById('cfgGasUrl').value.trim();
+      if (!inputUrl || !inputUrl.startsWith('https://script.google.com/')) {
+        showToast('Vui lòng nhập đúng URL Web App bắt đầu bằng https://script.google.com/...', true);
+        return;
+      }
+      gasWebAppUrl = inputUrl;
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, gasWebAppUrl);
+      await syncTwoWay(true);
+    }
+
+    async function pushAllLocalToSheets() {
+      const inputUrl = document.getElementById('cfgGasUrl').value.trim();
+      if (!inputUrl || !inputUrl.startsWith('https://script.google.com/')) {
+        showToast('Vui lòng nhập URL Web App Google Apps Script trước!', true);
+        return;
+      }
+      gasWebAppUrl = inputUrl;
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, gasWebAppUrl);
+
+      if (records.length === 0) {
+        showToast('Máy hiện tại chưa có bản ghi nào để đẩy lên Sheet.', true);
+        return;
+      }
+
+      try {
+        updateSyncStatusUI('syncing');
+        const resp = await postToGas({ action: 'bulkUpsert', records });
+        if (resp && resp.status === 'ok') {
+          updateSyncStatusUI('ok');
+          showToast(`Đã đẩy ${records.length} bản ghi lên Google Sheets thành công!`);
+        } else {
+          throw new Error('Lỗi phản hồi từ Google Sheets');
+        }
+      } catch (err) {
+        console.error(err);
+        updateSyncStatusUI('error');
+        showToast('Lỗi khi đẩy dữ liệu lên Google Sheets!', true);
+      }
+    }
+
+    // =========================================================================
+    // 4. DEPARTMENT & ROOM NAVIGATION
     // =========================================================================
     function renderDepartmentDropdown() {
       const sel = document.getElementById('deptSelector');
@@ -1120,11 +1359,9 @@
       const dept = getCurrentDept();
       document.getElementById('deptRoomsHeader').textContent = `Phòng đo — ${dept.name}`;
 
-      // Restore last staff/checker for this specific department
       document.getElementById('entryStaff').value = localStorage.getItem(STORAGE_KEYS.LAST_STAFF_PREFIX + deptId) || '';
       document.getElementById('entryChecker').value = localStorage.getItem(STORAGE_KEYS.LAST_CHECKER_PREFIX + deptId) || '';
 
-      // Restore department signature names & canvas
       const sigs = getDeptSignatures(deptId);
       document.getElementById('signerManagerName').value = sigs.managerName || '';
       document.getElementById('signerQaName').value = sigs.qaName || '';
@@ -1200,7 +1437,7 @@
     }
 
     // =========================================================================
-    // 4. WORKSPACE TABS, QUICK CHIPS & THRESHOLD VALIDATION
+    // 5. WORKSPACE TABS, QUICK CHIPS & THRESHOLD VALIDATION
     // =========================================================================
     function switchWorkTab(tab) {
       currentWorkTab = tab;
@@ -1354,9 +1591,9 @@
     }
 
     // =========================================================================
-    // 5. SAVE, ROUND-NEXT ROOM, EDIT, DELETE & OPTIONAL GOOGLE SHEETS SYNC
+    // 6. SAVE, ROUND-NEXT ROOM, EDIT, DELETE & DEMO
     // =========================================================================
-    function handleSaveEntry(e, moveToNextRoom = false) {
+    async function handleSaveEntry(e, moveToNextRoom = false) {
       if (e) e.preventDefault();
 
       const dept = getCurrentDept();
@@ -1407,6 +1644,10 @@
         updatedAt: new Date().toISOString()
       };
 
+      // Remove from deletedIds if re-created
+      deletedIds = deletedIds.filter((x) => x !== recordObj.id);
+      localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(deletedIds));
+
       const idx = records.findIndex((r) => r.id === recordObj.id);
       if (idx >= 0) records[idx] = recordObj;
       else records.push(recordObj);
@@ -1414,11 +1655,6 @@
       localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
       localStorage.setItem(STORAGE_KEYS.LAST_STAFF_PREFIX + dept.id, staff);
       if (checker) localStorage.setItem(STORAGE_KEYS.LAST_CHECKER_PREFIX + dept.id, checker);
-
-      // Background sync to Google Sheets if configured
-      if (gasWebAppUrl) {
-        syncRecordToGoogleSheets(recordObj);
-      }
 
       currentMonth = recordObj.month;
       document.getElementById('monthPicker').value = currentMonth;
@@ -1438,35 +1674,30 @@
         refreshAll();
         showToast(status.isAlert
           ? 'Đã lưu cảnh báo bất thường & nhật ký CAPA!'
-          : 'Đã chấm điểm lên phiếu BM.QTQL.35.02!', status.isAlert);
+          : 'Đã lưu thông số lên phiếu BM.QTQL.35.02!', status.isAlert);
       }
+
+      // Two-way push to Google Sheets
+      if (gasWebAppUrl) {
+        try {
+          updateSyncStatusUI('syncing');
+          const resp = await postToGas({ action: 'upsert', record: recordObj });
+          if (resp && resp.status === 'ok') {
+            updateSyncStatusUI('ok');
+          } else {
+            updateSyncStatusUI('error', 'Lưu tạm cục bộ (lỗi Sheet)');
+          }
+        } catch (err) {
+          console.error(err);
+          updateSyncStatusUI('error', 'Lưu tạm cục bộ (mất mạng)');
+        }
+      }
+
       return true;
     }
 
     function saveAndNextRoom() {
       handleSaveEntry(null, true);
-    }
-
-    async function syncRecordToGoogleSheets(recordObj) {
-      try {
-        await fetch(gasWebAppUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(recordObj)
-        });
-      } catch (err) {
-        console.warn('Google Sheets sync warning:', err);
-      }
-    }
-
-    function updateSyncStatusBadge() {
-      const badge = document.getElementById('headerSyncStatus');
-      if (gasWebAppUrl) {
-        badge.innerHTML = `<span class="text-emerald-400 font-semibold">● Đã kết nối Google Sheets</span>`;
-      } else {
-        badge.innerHTML = `<span>Lưu cục bộ trình duyệt</span>`;
-      }
     }
 
     function quickClickCell(dayNum, shift) {
@@ -1511,20 +1742,48 @@
       showToast(`Đang sửa Ngày ${rec.date.split('-')[2]} (${rec.shift === 'S' ? 'Sáng' : 'Chiều'})`);
     }
 
-    function deleteEntry(id) {
+    async function deleteEntry(id) {
       records = records.filter((r) => r.id !== id);
       localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
       refreshAll();
       showToast('Đã xóa bản ghi.');
+
+      if (gasWebAppUrl) {
+        try {
+          updateSyncStatusUI('syncing');
+          await postToGas({ action: 'delete', id });
+          updateSyncStatusUI('ok');
+        } catch {
+          if (!deletedIds.includes(id)) {
+            deletedIds.push(id);
+            localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(deletedIds));
+          }
+          updateSyncStatusUI('error', 'Chờ đồng bộ xóa lên Sheet');
+        }
+      }
     }
 
-    function clearCurrentMonthData() {
+    async function clearCurrentMonthData() {
       const room = getCurrentRoom();
       if (!confirm(`Xóa toàn bộ dữ liệu tháng ${currentMonth} của "${room.location}"?`)) return;
+
+      const toDelete = records.filter((r) => r.deptId === currentDeptId && r.roomId === currentRoomId && r.month === currentMonth);
       records = records.filter((r) => !(r.deptId === currentDeptId && r.roomId === currentRoomId && r.month === currentMonth));
       localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
       refreshAll();
       showToast('Đã xóa dữ liệu tháng hiện tại.');
+
+      if (gasWebAppUrl && toDelete.length > 0) {
+        for (const item of toDelete) {
+          try {
+            await postToGas({ action: 'delete', id: item.id });
+          } catch {
+            if (!deletedIds.includes(item.id)) deletedIds.push(item.id);
+          }
+        }
+        localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(deletedIds));
+        updateSyncStatusUI('ok');
+      }
     }
 
     function loadDemoData() {
@@ -1543,7 +1802,6 @@
         const dd = String(d).padStart(2, '0');
         const dateStr = `${currentMonth}-${dd}`;
 
-        // Morning (S)
         let calT_S = Number((room.tempMin + (room.tempMax - room.tempMin) * 0.45 + Math.sin(d * 0.7) * 0.7).toFixed(1));
         let calH_S = Math.round(52 + Math.cos(d * 0.6) * 5);
         let capa_S = '';
@@ -1574,10 +1832,10 @@
           checker: presets[(d + 1) % presets.length],
           isAlert: st_S.isAlert,
           reasons: st_S.reasons,
-          capa: capa_S
+          capa: capa_S,
+          updatedAt: new Date().toISOString()
         });
 
-        // Afternoon (C)
         let calT_C = Number((room.tempMin + (room.tempMax - room.tempMin) * 0.6 + Math.cos(d * 0.7) * 0.6).toFixed(1));
         let calH_C = Math.round(55 + Math.sin(d * 0.6) * 5);
         let capa_C = '';
@@ -1608,7 +1866,8 @@
           checker: presets[d % presets.length],
           isAlert: st_C.isAlert,
           reasons: st_C.reasons,
-          capa: capa_C
+          capa: capa_C,
+          updatedAt: new Date().toISOString()
         });
       }
 
@@ -1618,7 +1877,7 @@
     }
 
     // =========================================================================
-    // 6. RENDER EXACT BM.QTQL.35.02 GRID + CIRCULAR MARKERS + QR
+    // 7. RENDER EXACT BM.QTQL.35.02 GRID + CIRCULAR MARKERS + QR
     // =========================================================================
     function refreshAll() {
       renderRoomTabs();
@@ -1630,7 +1889,6 @@
         .filter((r) => r.deptId === dept.id && r.roomId === room.id && r.month === currentMonth)
         .sort((a, b) => (a.date + a.shift).localeCompare(b.date + b.shift));
 
-      // 1. Update KPI Cards
       const total = roomMonthRecords.length;
       const alertRecords = roomMonthRecords.filter((r) => r.isAlert);
       const alertCount = alertRecords.length;
@@ -1651,10 +1909,8 @@
       document.getElementById('kpiAlerts').textContent = alertCount;
       document.getElementById('kpiAlerts').className = `text-lg font-extrabold ${alertCount > 0 ? 'text-rose-400' : 'text-slate-200'}`;
 
-      // 2. Render History List
       renderHistoryList(roomMonthRecords);
 
-      // 3. Populate A4 Metadata
       const [yStr, mStr] = currentMonth.split('-');
       const year = parseInt(yStr, 10);
       const month = parseInt(mStr, 10);
@@ -1678,23 +1934,20 @@
         document.getElementById(`${prefix}MonthYear`).textContent = monthYearStr;
       });
 
-      // 4. Render Grid Part 1 (Days 1..16) & Part 2 (Days 17..31)
       renderHalfGrid('gridContainer1', 1, 16, daysInMonth, roomMonthRecords, room);
       renderHalfGrid('gridContainer2', 17, 31, daysInMonth, roomMonthRecords, room);
 
-      // 5. CAPA inline summary on A4
       const capaInlineEl = document.getElementById('a4CapaSummaryInline');
       if (alertCount === 0) {
         capaInlineEl.innerHTML = `<span class="text-slate-700">Tình trạng tháng ${mStr}/${yStr}: 100% thông số đạt giới hạn cho phép (${total} lượt đo).</span>`;
       } else {
         const capaItems = alertRecords.map((r) => {
           const d = r.date.split('-')[2];
-          return `Ngày ${d}/${mStr} (${r.shift}): ${r.reasons.join(', ')} → ${r.capa}`;
+          return `Ngày ${d}/${mStr} (${r.shift}): ${(r.reasons || []).join(', ')} → ${r.capa}`;
         }).join(' | ');
         capaInlineEl.innerHTML = `<span class="text-red-800 font-bold not-italic">Xử lý bất thường (${alertCount}):</span> <span class="text-red-900 not-italic">${escapeHtml(capaItems)}</span>`;
       }
 
-      // 6. Update Sign-off date, Signatures, Crisp QR & Timestamp
       document.getElementById('a4SignDateLine').textContent = `Ngày …… tháng ${mStr} năm ${yStr}`;
       renderA4Signatures();
       renderA4QrCode(dept, room, total, compliance, alertCount);
@@ -1931,7 +2184,7 @@
                 <span class="text-[10px] text-slate-500">${r.time || ''}</span>
               </div>
               <div class="text-xs mt-1 font-mono ${r.isAlert ? 'text-red-300 font-bold' : 'text-cyan-300'}">
-                To: ${r.temp.toFixed(1)}°C &nbsp;|&nbsp; RH: ${r.hum.toFixed(1)}% <span class="font-sans text-[11px] text-slate-400">• TH: ${escapeHtml(r.staff)}${r.checker ? ` | KT: ${escapeHtml(r.checker)}` : ''}</span>
+                To: ${Number(r.temp).toFixed(1)}°C &nbsp;|&nbsp; RH: ${Number(r.hum).toFixed(1)}% <span class="font-sans text-[11px] text-slate-400">• TH: ${escapeHtml(r.staff)}${r.checker ? ` | KT: ${escapeHtml(r.checker)}` : ''}</span>
               </div>
               ${r.capa ? `<div class="text-[10px] text-red-300/90 mt-0.5 truncate" title="${escapeHtml(r.capa)}">CAPA: ${escapeHtml(r.capa)}</div>` : ''}
             </div>
@@ -1966,7 +2219,7 @@
     }
 
     // =========================================================================
-    // 7. TOUCH SIGNATURE PAD (PER DEPARTMENT)
+    // 8. TOUCH SIGNATURE PAD (PER DEPARTMENT)
     // =========================================================================
     let sigCanvas, sigCtx, isDrawing = false;
 
@@ -2113,7 +2366,7 @@
     }
 
     // =========================================================================
-    // 8. DEPARTMENT & ROOM MANAGEMENT MODAL (SELF-SERVICE UPDATE LATER)
+    // 9. DEPARTMENT & ROOM MANAGEMENT MODAL
     // =========================================================================
     function openConfigModal(initialTab = 'rooms') {
       const dept = getCurrentDept();
@@ -2155,8 +2408,8 @@
       document.getElementById('cfgDeptStaff').value = (dept.staffPresets || []).join(', ');
       document.getElementById('cfgDeptPin').value = dept.pin || '';
       document.getElementById('cfgGasUrl').value = gasWebAppUrl;
+      updateSyncStatusUI(gasWebAppUrl ? 'ok' : 'offline');
 
-      // Render rooms of current department
       const roomsListEl = document.getElementById('configRoomsList');
       roomsListEl.innerHTML = dept.rooms.map((r, idx) => `
         <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
@@ -2210,7 +2463,6 @@
         </div>
       `).join('');
 
-      // Render all departments list
       const deptsListEl = document.getElementById('configDeptsList');
       deptsListEl.innerHTML = Object.values(departments).map((d) => `
         <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-between gap-2">
@@ -2318,13 +2570,11 @@
     function saveConfigModal() {
       const dept = getCurrentDept();
 
-      // Save staff presets & PIN
       const rawStaff = document.getElementById('cfgDeptStaff').value;
       const parsedStaff = rawStaff.split(',').map((s) => s.trim()).filter(Boolean);
       if (parsedStaff.length > 0) dept.staffPresets = parsedStaff;
       dept.pin = document.getElementById('cfgDeptPin').value.trim();
 
-      // Save each room's fields
       dept.rooms.forEach((r) => {
         const shortEl = document.getElementById(`rm_${r.id}_short`);
         if (!shortEl) return;
@@ -2339,12 +2589,11 @@
         r.humOffset = parseFloat(document.getElementById(`rm_${r.id}_hOff`).value) || 0;
       });
 
-      // Save Google Sheets URL
+      const prevGas = gasWebAppUrl;
       gasWebAppUrl = document.getElementById('cfgGasUrl').value.trim();
       localStorage.setItem(STORAGE_KEYS.GAS_URL, gasWebAppUrl);
-      updateSyncStatusBadge();
+      updateSyncStatusUI(gasWebAppUrl ? 'idle' : 'offline');
 
-      // Re-evaluate existing records for this department
       records = records.map((rec) => {
         if (rec.deptId !== dept.id) return rec;
         const room = dept.rooms.find((rm) => rm.id === rec.roomId);
@@ -2361,7 +2610,11 @@
       closeConfigModal();
       renderQuickStaffChips();
       selectRoom(currentRoomId);
-      showToast('Đã lưu cấu hình Khoa & Phòng!');
+      showToast('Đã lưu cấu hình!');
+
+      if (gasWebAppUrl && gasWebAppUrl !== prevGas) {
+        syncTwoWay(true);
+      }
     }
 
     function resetDefaultConfigs() {
@@ -2376,19 +2629,34 @@
     }
 
     // =========================================================================
-    // 9. QR DEEP-LINK SHARE MODAL & GOOGLE APPS SCRIPT HELPER
+    // 10. QR DEEP-LINK SHARE MODAL (AUTO-EMBEDS GAS SYNC URL FOR STAFF PHONES)
     // =========================================================================
     function openQrShareModal() {
+      const gasWrapper = document.getElementById('qrIncludeGasWrapper');
+      if (gasWebAppUrl) {
+        gasWrapper.classList.remove('hidden');
+      } else {
+        gasWrapper.classList.add('hidden');
+      }
+      renderQrShareModalContent();
+      document.getElementById('qrShareModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderQrShareModalContent() {
       const dept = getCurrentDept();
       const baseUrl = window.location.origin + window.location.pathname;
-      const deptUrl = `${baseUrl}?khoa=${encodeURIComponent(dept.id)}`;
+      const includeGas = gasWebAppUrl && document.getElementById('chkIncludeGasInQr')?.checked;
+      const gasSuffix = includeGas ? `&gas=${encodeURIComponent(gasWebAppUrl)}` : '';
+
+      const deptUrl = `${baseUrl}?khoa=${encodeURIComponent(dept.id)}${gasSuffix}`;
 
       document.getElementById('qrModalDeptTitle').textContent = `Link truy cập riêng cho ${dept.name}:`;
       document.getElementById('deptDeepLinkInput').value = deptUrl;
 
       const container = document.getElementById('roomQrCardsContainer');
       container.innerHTML = dept.rooms.map((room) => {
-        const roomUrl = `${baseUrl}?khoa=${encodeURIComponent(dept.id)}&phong=${encodeURIComponent(room.id)}`;
+        const roomUrl = `${baseUrl}?khoa=${encodeURIComponent(dept.id)}&phong=${encodeURIComponent(room.id)}${gasSuffix}`;
         let qrImgHtml = '';
         if (typeof qrcode === 'function') {
           const qr = qrcode(0, 'M');
@@ -2411,8 +2679,6 @@
           </div>
         `;
       }).join('');
-
-      document.getElementById('qrShareModal').classList.remove('hidden');
       lucide.createIcons();
     }
 
@@ -2427,30 +2693,8 @@
       showToast('Đã sao chép đường dẫn!');
     }
 
-    function copyGasTemplate() {
-      const gasCode = `function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var data = JSON.parse(e.postData.contents);
-  var sheetName = data.deptName || "DuLieu_NhietAm";
-  var sheet = ss.getSheetByName(sheetName);
-  if (!sheet) {
-    sheet = ss.insertSheet(sheetName);
-    sheet.appendRow(["ID", "Khoa/Phòng", "Vị trí đo", "Mã thiết bị", "Ngày", "Buổi", "Giờ", "To đọc", "RH đọc", "To hiệu chính", "RH hiệu chính", "Trạng thái", "NV thực hiện", "NV kiểm tra", "Xử lý CAPA", "Cập nhật"]);
-  }
-  sheet.appendRow([
-    data.id, data.deptName, data.roomName, data.deviceCode,
-    data.date, data.shift, data.time, data.rawTemp, data.rawHum,
-    data.temp, data.hum, data.isAlert ? "VƯỢT NGƯỠNG" : "Đạt",
-    data.staff, data.checker, data.capa, data.updatedAt
-  ]);
-  return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
-}`;
-      navigator.clipboard.writeText(gasCode);
-      showToast('Đã copy mã Google Apps Script vào bộ nhớ tạm!');
-    }
-
     // =========================================================================
-    // 10. ZOOM, EXPORT PDF A4 & BACKUP
+    // 11. ZOOM, EXPORT PDF A4 & BACKUP
     // =========================================================================
     function applyZoom(zoom) {
       currentZoom = Math.max(0.45, Math.min(1.2, Number(zoom.toFixed(2))));
@@ -2556,7 +2800,7 @@
 
           renderDepartmentDropdown();
           selectDepartment(Object.keys(departments)[0]);
-          updateSyncStatusBadge();
+          updateSyncStatusUI(gasWebAppUrl ? 'idle' : 'offline');
           showToast('Đã khôi phục dữ liệu thành công!');
         } catch {
           showToast('File JSON không hợp lệ!', true);
@@ -2567,7 +2811,7 @@
     }
 
     // =========================================================================
-    // 11. UTILITIES
+    // 12. UTILITIES
     // =========================================================================
     function slugifyVietnamese(str) {
       return str
